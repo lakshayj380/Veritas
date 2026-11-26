@@ -1,144 +1,66 @@
-# Veritas
 # MedSecure
 
-**Protecting patient identity while preserving clinical value.**
+**A proposed offline pipeline for protecting patient privacy while preserving the value of medical records.**
 
-MedSecure is an offline, CPU-only, LLM-free medical data privacy project built for **Track 3: Secret Wards**. It aims to help hospitals prepare synthetic healthcare records for research by removing sensitive personal information, linking records belonging to the same patient, and reducing the risk of re-identification without compromising clinically important information.
+MedSecure is a concept for **Track 3: Secret Wards**. It aims to help prepare synthetic healthcare records for research by detecting identifying information, linking records that appear to belong to the same patient, and reducing indirect identification risks while retaining clinically useful data.
 
-## About the Project
+> **Project status:** Planning stage. This repository currently contains a project brief and this README; the processing pipeline, dependencies, and tests have not yet been added. The capabilities below are design goals, not verified results. Do not use this project to process real patient data.
 
-Hospital records often span multiple systems, formats, and languages. A patient may appear under different names, spellings, hospital identifiers, or scripts, while information such as age, location, diagnosis, and admission dates can reveal identity even after names are removed.
+## The problem
 
-MedSecure addresses these challenges through a privacy-first processing pipeline designed for English, Hindi, and Hinglish hospital records. The project focuses on balancing **patient privacy**, **accurate record linkage**, and **preservation of medical data**.
+Hospital records may be spread across systems, formats, and languages. One patient can appear under different spellings or hospital identifiers, while names, contact details, and family information may be embedded in clinical notes. Removing direct identifiers alone may not be enough: combinations such as age, location, dates, and a rare diagnosis can still reveal a person.
 
-## Project Goals
+A useful solution must protect privacy without unnecessarily removing diagnoses, medicines, laboratory values, or the relationships between records.
 
-- Detect and remove personal identifiers across structured records and free-text notes.
-- Recognize patient identities across hospitals, files, and language variations without incorrectly merging different individuals.
-- Assign consistent, secret-keyed pseudonyms to linked records.
-- Reduce indirect identification risks through privacy-aware data transformations.
-- Preserve diagnoses, medications, dosages, vital signs, laboratory results, and clinical timelines.
-- Produce valid, verifiable sanitized outputs and safely quarantine files that cannot be processed.
+## Proposed approach
 
-## Core Capabilities
+1. **Ingest and validate** records in CSV, TSV, JSON, FHIR R4, and plain text.
+2. **Detect identifiers** in structured fields and free text, including English, Hindi, and Hinglish variants.
+3. **Link records conservatively** using normalized names, transliteration, and supporting evidence; keep uncertain matches separate.
+4. **Pseudonymize and transform** records using secret-keyed patient codes and appropriate date shifting, age banding, geographic generalization, or suppression.
+5. **Check privacy and clinical integrity**, then export records that pass validation and quarantine inputs that cannot be handled safely.
 
-| Component | What it is designed to do |
+```text
+Input records -> Validate -> Detect identifiers -> Link records
+                                              -> Transform -> Verify
+                                                               |-> Export
+                                                               |-> Quarantine
+```
+
+The proposed design runs locally, without network access or LLMs, and targets a machine with 2 CPUs and 4 GB of RAM. These constraints and the effectiveness of each stage still need to be validated.
+
+## Design priorities
+
+| Priority | Intended behavior |
 | --- | --- |
-| Multi-format ingestion | Process CSV, TSV, JSON, FHIR R4, and clinical text records. |
-| Multilingual PII detection | Identify names, phone numbers, addresses, Indian identifiers, and other personal data across English, Hindi, and Hinglish. |
-| Context-aware analysis | Distinguish identifying information from doctors' names, diagnoses, medicines, and clinical measurements. |
-| Patient record linkage | Match records across systems using normalized names, transliteration, contextual evidence, and conservative similarity checks. |
-| Cryptographic pseudonymization | Generate stable patient aliases using HMAC and an externally supplied secret. |
-| Re-identification defense | Apply consistent date shifting, age banding, geographic generalization, and selective suppression. |
-| Clinical integrity verification | Check that essential medical information and valid record structures are preserved. |
-| Secure output validation | Detect residual leaks, generate processing reports, and quarantine unsafe inputs. |
+| Privacy | Detect direct identifiers and reduce risks from combinations of indirect identifiers. |
+| Careful linkage | Assign consistent pseudonyms to confidently linked records without merging uncertain matches. |
+| Clinical utility | Preserve relevant diagnoses, treatments, dosages, vital signs, laboratory values, and timelines. |
+| Safe handling | Avoid leaking sensitive data in logs or errors and quarantine files that fail processing or checks. |
+| Offline operation | Process records on local hardware without sending data to external services. |
 
-## How MedSecure Works
+Pseudonymization alone does not make a dataset anonymous. Residual re-identification risk and clinical integrity will need evaluation against representative synthetic data before any claims can be made.
 
-```text
-Hospital Records (CSV / TSV / JSON / FHIR / Text)
-                       |
-                       v
-            Secure File Ingestion
-                       |
-                       v
-       Normalization & PII Detection
-                       |
-                       v
-      Cross-Hospital Patient Linkage
-                       |
-                       v
-     Pseudonymization & Anonymization
-                       |
-                       v
-       Privacy & Clinical Verification
-                       |
-                  +----+----+
-                  |         |
-                Safe      Unsafe
-                  |         |
-                  v         v
-             Export     Quarantine
-```
+## Repository contents
 
-MedSecure is intended to run locally, without internet access or generative AI. The project uses deterministic processing, language-aware rules, and lightweight statistical techniques where appropriate.
+- [Project brief](Project_Brief_Updated.pdf) - a concise overview of the problem, proposed workflow, and boundaries.
+- [README](README.md) - project scope and implementation priorities.
 
-## Technology Overview
-
-- **Language:** Python
-- **Data formats:** CSV, TSV, JSON, FHIR R4, and text
-- **Detection:** Pattern matching, multilingual normalization, gazetteers, context rules, and optional lightweight classical NLP
-- **Record linkage:** Fuzzy matching, phonetic/transliteration matching, and evidence-based clustering
-- **Privacy:** HMAC-SHA-256 pseudonyms, date shifting, generalization, and risk assessment
-- **Quality and security:** Input validation, independent leak checks, quarantine, and automated tests
-
-The final dependency list is maintained in `requirements.txt`.
-
-## Repository Structure
-
-```text
-MedSecure/
-├── README.md
-├── main.py                 # Offline processing entry point
-├── raksha.toml             # Hackathon runner configuration
-├── requirements.txt        # Python dependencies
-├── config/                 # Privacy policies
-├── src/
-│   ├── ingestion/          # File readers and validation
-│   ├── detection/          # Multilingual PII detection
-│   ├── linkage/            # Identity matching and pseudonyms
-│   ├── privacy/            # Privacy transformations
-│   ├── security/           # Leak checks and quarantine
-│   └── export/             # Sanitized output and reports
-├── tests/                  # Automated tests
-└── docs/                   # Project documentation
-```
-
-*This is the intended repository layout; directories should reflect the implementation as it develops.*
-
-## Getting Started
-
-Clone this repository and install the dependencies:
+There is no runnable application or installation procedure in this repository yet. Clone the repository to review the documents:
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd MedSecure
-python3 -m pip install -r requirements.txt
+git clone https://github.com/lakshayj380/Veritas.git
+cd Veritas
 ```
 
-Run the offline processing pipeline on **synthetic test data**:
+## Next steps
 
-```bash
-export RAKSHA_SECRET='practice'
-python3 main.py --input /path/to/input --output /path/to/output
-```
+- Define input schemas, output contracts, and privacy policy configuration.
+- Implement and test ingestion, identifier detection, conservative linkage, and privacy transformations.
+- Add independent leakage and clinical-integrity checks, including quarantine behavior.
+- Measure accuracy, residual risk, and resource use using synthetic records; document limitations and reproducible results.
+- Add setup and execution instructions once the pipeline exists and has been verified.
 
-The commands above describe the expected project interface. Replace the repository URL and paths as appropriate; the pipeline must be implemented and tested before these instructions can be considered verified.
+## Challenge context
 
-## Expected Output
-
-```text
-output/
-├── sanitized/       # Privacy-protected records
-├── report.json      # Processing summary and file statuses
-└── records.jsonl    # Record-to-pseudonym mappings
-```
-
-Sanitized records should retain their required formats and medically useful values. Unprocessable files must be reported and quarantined rather than released unchanged.
-
-## Project Scope and Status
-
-MedSecure is being developed as a hackathon project using **synthetic healthcare records only**. Its planned capabilities are described above; individual components, accuracy metrics, and security assurances should be considered unverified until supported by successful tests.
-
-The core pipeline is designed for **offline operation on 2 CPUs with 4 GB RAM**, without LLMs or network requests during execution. An optional dashboard may be built for demonstrations but is not required to run the processing pipeline.
-
-## Hackathon Context
-
-MedSecure is our solution for **Track 3: Secret Wards**, focused on privacy engineering, multilingual information extraction, patient record linkage, and data security.
-
-Official challenge toolkit: [Secret Wards ToolKit](https://github.com/Reinforce-SST/Secret-Wards-ToolKit).
-
----
-
-**MedSecure — Safer medical data for meaningful research.**
-
+MedSecure is a proposed solution for **Track 3: Secret Wards**. See the [Secret Wards Toolkit](https://github.com/Reinforce-SST/Secret-Wards-ToolKit) for the challenge context.
