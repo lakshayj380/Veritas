@@ -1,0 +1,32 @@
+# Indian given names (Latin script). Curated for the MedSecure gazetteer.
+# Mixed regions, languages and religions. Lower-case match, one per line.
+aarav aarti aarush aayush abdul abhay abhijit abhinav abhishek abida aditi aditya afreen afsana agastya ahmed aishwarya ajay ajit akash akbar akhil akshay akshara alka alok aman amandeep amar amarjeet amina amir amit amita amitabh amrita amruta anand ananya anil anirudh anita anjali anju ankit ankita anmol annamma anshul anupam anuradha anurag anushka anwar aparna archana arjun arpita arun aruna arvind asha ashish ashok ashraf asif asma atul avinash ayaan ayesha azad
+babita babu balaji balwinder bhagat bharat bhavana bhavesh bhavya bhupinder bindu brijesh
+chaitanya chanda chandan chandra chandrakant charu chetan chhaya chitra
+daljeet damini darshan deepa deepak deepika devendra devika dhanraj dharmendra dhruv dilip dinesh disha divya durga dushyant
+ekta elango eshwar
+fahad faisal farah farhan fatima feroz
+ganesh gauri gaurav geeta girish gita gopal govind gulshan gurdeep gurmeet gurpreet
+hamid hari harish harjeet harpreet harsh harsha harshita hemant hema himanshu hina hitesh
+imran indira indu irfan ishaan ishita ishwar
+jagdish jagjit jasmine jaspreet javed jaya jayant jayesh jeevan jitendra jyoti
+kabir kailash kajal kalpana kamal kamala kamini kanika kapil karan karishma kartik kartikeya kavita kavya keshav khushi kiran kishore komal krishna kritika kuldeep kumar kunal kusum
+lakshmi lalit lalita lata laxmi leela lokesh
+madhav madhu madhuri mahendra mahesh manav manish manisha manju manoj manpreet maya meena meera megha mehul mohammad mohammed mohan mohini monika mukesh murali muskan
+nadia naina nandini naresh naveen navneet nayana neelam neeraj neetu neha nikhil nikita nilesh nirmala nisha nitin nitish nupur
+om omkar
+pallavi pankaj parag parveen pawan payal pooja poonam prabhakar pradeep prakash pramod pranav prashant pratibha praveen preeti prem priya priyanka puneet pushpa
+rachna radha raghav rahul raj rajan rajat rajeev rajendra rajesh rajinder rajiv rakesh rakhi ram rama ramesh rani ranjit rashmi ravi ravinder reena rekha renu reshma rina ritu rohan rohit roshni ruby rukhsar rupa rupinder
+sachin sadhana sahil saira sajid sakshi salim salma sameer samir sana sandeep sangeeta sanjay sanjana sanjeev santosh sapna sarita saroj satish satyam saurabh savita seema shabana shahid shakti shalini shankar shanti sharad sharmila shashi sheela shikha shilpa shiv shivam shobha shreya shruti shubham shweta siddharth simran smita sneha sohan sonali sonia sonu subhash sudha sudhir suman sumit sunil sunita suraj surekha suresh surinder sushil sushma swati
+tanvi tanya tarun tejas tushar
+uday uma umesh usha utkarsh
+vaibhav vandana varun vasant veena venkat venkatesh vidya vijay vikas vikram vimal vinay vineet vinod vipin vishal vivek
+yamini yash yashwant yogesh yusuf
+zainab zara zeenat zubair
+murugan senthil selvi kavitha lakshmanan saravanan karthik muthu ganesan prabhu
+subramanian balasubramanian ramaswamy srinivas srinivasan venkataraman padma revathi sindhu
+anusha bhargav chiranjeevi harika keerthi naga pavani raghu sravani suneetha
+basavaraj channappa girija manjunath nagaraj shivakumar
+abhilash anoop biju jijo jomon manoj rajeesh sreeja suja shibu
+arnab debashish indrani joydeep moumita partha pritam sourav subrata tapas
+gurnam harbhajan jaswinder kulwant paramjit sukhwinder

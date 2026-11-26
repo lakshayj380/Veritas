@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+/.venv-trocr/
+/backend/models/trocr-eaacaf4/
+/backend/trocr-probe.*.log
+/backend/localhost.*.log
+/frontend/localhost.*.log
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Runtime data (encrypted blobs, local database, keys) - never committed
+/backend/data/
+/backend/data.backup-*/
+/data/
+*.db
+*.sqlite3
+*.dump
+*.backup
+*.sql.gz
+/DockerDesktopInstaller.tmp.exe
+/DockerDesktopInstaller.part*.tmp
+.env
+.env.local
+.env.*
+!.env.example
+*.key
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+backend/benchmark/.bench-data/
+
+# TypeScript incremental build info
+*.tsbuildinfo

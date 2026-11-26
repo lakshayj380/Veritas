@@ -1,0 +1,9 @@
+# Indian family names (Latin script). One or more per line, lower-case match.
+agarwal aggarwal ahmed ahuja ali ansari arora awasthi bajaj bakshi banerjee bansal basu bhalla bhardwaj bhat bhatia bhatt bhattacharya bhowmick bose chakraborty chandra chatterjee chaturvedi chaudhary chauhan chawla chopra das dasgupta desai deshmukh deshpande dewan dhillon dixit dubey dutta dwivedi gandhi garg ghosh gill goel gokhale goswami goyal grewal gupta hegde iyer iyengar jadhav jain jha joshi kadam kakkar kapoor kapur kashyap kaul kaur khan khanna khatri kohli kulkarni kumar lal mahajan malhotra malik mehra mehta menon mishra mittal modi mukherjee nair naidu nanda narang negi pandey pandit parekh patel pathak patil pillai prasad puri qureshi raghavan rai rajput rana rao rastogi rathore reddy roy saini saxena sen sengupta seth shah sharma shastri shetty shukla siddiqui sinha sodhi solanki srivastava subramanian sur suri tandon thakur tiwari tripathi trivedi upadhyay varma verma vyas yadav
+kamble gaikwad pawar shinde more jagtap salunkhe sawant chavan bhosale
+naidu chowdary choudhary goud varma raju setty
+pillai menon kurup nambiar panicker thomas varghese george mathew joseph kurian
+mondal majumdar sarkar biswas haldar pal saha dey
+sandhu sidhu brar bajwa randhawa cheema
+iyer ayyar krishnan natarajan swaminathan ramachandran
+shaikh sheikh syed pathan mirza baig hussain rizvi

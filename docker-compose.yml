@@ -1,0 +1,101 @@
+# MedSecure: API + console + PostgreSQL (row-level security) [+ optional Vault]
+#   cp .env.example .env   # then fill the secrets
+#   docker compose up --build
+#   docker compose --profile vault up --build      # DEK wrapping in HashiCorp Vault Transit
+
+name: medshield
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: medshield
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      MEDSHIELD_DB_PASSWORD: ${MEDSHIELD_DB_PASSWORD:?set MEDSHIELD_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
+    networks: [data]            # not published to the host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medshield"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      args:
+        INSTALL_SPACY_MODEL: ${MEDSHIELD_INSTALL_SPACY_MODEL:-1}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: medshield
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    networks: [data]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      args:
+        INSTALL_SPACY_MODEL: ${MEDSHIELD_INSTALL_SPACY_MODEL:-1}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      MEDSHIELD_DATABASE_PROFILE: docker_postgres
+      POSTGRES_DB: medshield
+      MEDSHIELD_DB_PASSWORD: ${MEDSHIELD_DB_PASSWORD:?set MEDSHIELD_DB_PASSWORD in .env}
+      MEDSHIELD_MASTER_KEY: ${MEDSHIELD_MASTER_KEY:?set MEDSHIELD_MASTER_KEY in .env}
+      MEDSHIELD_DEMO_PASSWORD: ${MEDSHIELD_DEMO_PASSWORD:-}
+      MEDSHIELD_SEED_DEMO: ${MEDSHIELD_SEED_DEMO:-0}
+      MEDSHIELD_COOKIE_SECURE: ${MEDSHIELD_COOKIE_SECURE:-0}
+      MEDSHIELD_ALLOWED_ORIGINS: ${MEDSHIELD_ALLOWED_ORIGINS:-http://localhost:8000}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+    ports:
+      - "127.0.0.1:${MEDSHIELD_HTTP_PORT:-8000}:8000"
+    volumes:
+      - blobs:/data             # ciphertext only; keys are wrapped and stored in PostgreSQL
+    tmpfs:
+      - /tmp:size=512m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    pids_limit: 512
+    networks: [data, edge]
+    restart: unless-stopped
+
+  vault:
+    profiles: [vault]
+    image: hashicorp/vault:1.17.6
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN:-dev-only-token}
+    cap_add: [IPC_LOCK]
+    networks: [data]
+
+  vault-init:
+    profiles: [vault]
+    image: hashicorp/vault:1.17.6
+    depends_on: [vault]
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN:-dev-only-token}
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && vault secrets enable transit || true"]
+    networks: [data]
+
+networks:
+  data:
+    internal: true              # PostgreSQL and Vault have no route to the internet
+  edge: {}
+
+volumes:
+  pgdata: {}
+  blobs: {}

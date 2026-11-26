@@ -1,0 +1,1460 @@
+{
+  "generated_at": "2026-11-24T05:43:04+00:00",
+  "dataset": {
+    "documents": 300,
+    "spans": 2297,
+    "seed": 2026,
+    "by_category": {
+      "ADDRESS": 195,
+      "AGE": 300,
+      "CLINICIAN": 195,
+      "DATE": 252,
+      "EMAIL": 48,
+      "ID": 325,
+      "NAME": 682,
+      "PHONE": 300
+    },
+    "by_style": {
+      "english": 82,
+      "devanagari": 48,
+      "hinglish": 65,
+      "unlabelled": 57,
+      "referral": 48
+    },
+    "held_out_name_share": 0.337
+  },
+  "blind_dataset": {
+    "documents": 200,
+    "spans": 909,
+    "seed": 9027,
+    "templates": [
+      "blind:claim_form",
+      "blind:lab_report",
+      "blind:nursing_note",
+      "blind:prescription"
+    ],
+    "description": "Four templates written after tuning and never tuned on: different labels, layouts, phrasing."
+  },
+  "systems": [
+    {
+      "key": "medshield",
+      "name": "MedSecure (all layers)",
+      "description": "11 layers incl. propagation and spaCy NER",
+      "overall": {
+        "recall": 1.0,
+        "precision": 0.9702,
+        "f2": 0.9939,
+        "detection_leak_rate": 0.0,
+        "false_positives": 65
+      },
+      "by_category": {
+        "ADDRESS": {
+          "recall": 1.0,
+          "typed_recall": 0.9846,
+          "support": 195
+        },
+        "AGE": {
+          "recall": 1.0,
+          "typed_recall": 0.9533,
+          "support": 300
+        },
+        "CLINICIAN": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 195
+        },
+        "DATE": {
+          "recall": 1.0,
+          "typed_recall": 0.6349,
+          "support": 252
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 48
+        },
+        "ID": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 325
+        },
+        "NAME": {
+          "recall": 1.0,
+          "typed_recall": 0.9941,
+          "support": 682
+        },
+        "PHONE": {
+          "recall": 1.0,
+          "typed_recall": 0.9567,
+          "support": 300
+        }
+      },
+      "by_style": {
+        "devanagari": {
+          "recall": 1.0,
+          "support": 336
+        },
+        "english": {
+          "recall": 1.0,
+          "support": 820
+        },
+        "hinglish": {
+          "recall": 1.0,
+          "support": 520
+        },
+        "referral": {
+          "recall": 1.0,
+          "support": 336
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 285
+        }
+      },
+      "by_noise": {
+        "caps+reversed": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "clean": {
+          "recall": 1.0,
+          "support": 1266
+        },
+        "devanagari": {
+          "recall": 1.0,
+          "support": 79
+        },
+        "first-name+ji": {
+          "recall": 1.0,
+          "support": 31
+        },
+        "format": {
+          "recall": 1.0,
+          "support": 97
+        },
+        "honorific": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "honorific+surname": {
+          "recall": 1.0,
+          "support": 28
+        },
+        "initials": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "last-name-first": {
+          "recall": 1.0,
+          "support": 63
+        },
+        "latin-mention": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "line-split": {
+          "recall": 1.0,
+          "support": 66
+        },
+        "ocr": {
+          "recall": 1.0,
+          "support": 76
+        },
+        "relative": {
+          "recall": 1.0,
+          "support": 82
+        },
+        "spacing": {
+          "recall": 1.0,
+          "support": 257
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 57
+        },
+        "unlabelled-relative": {
+          "recall": 1.0,
+          "support": 57
+        }
+      },
+      "names": {
+        "in_gazetteer": 1.0,
+        "held_out": 1.0,
+        "support_in": 458,
+        "support_held_out": 224
+      },
+      "ms_per_doc": 8.63,
+      "blind": {
+        "overall": {
+          "recall": 0.862,
+          "precision": 0.9008,
+          "f2": 0.8695,
+          "detection_leak_rate": 0.31,
+          "false_positives": 94
+        },
+        "by_category": {
+          "ADDRESS": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 51
+          },
+          "AGE": {
+            "recall": 0.4706,
+            "typed_recall": 0.4706,
+            "support": 102
+          },
+          "CLINICIAN": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 54
+          },
+          "DATE": {
+            "recall": 1.0,
+            "typed_recall": 0.9714,
+            "support": 105
+          },
+          "ID": {
+            "recall": 0.4857,
+            "typed_recall": 0.4857,
+            "support": 105
+          },
+          "NAME": {
+            "recall": 0.9748,
+            "typed_recall": 0.9748,
+            "support": 397
+          },
+          "PHONE": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 95
+          }
+        },
+        "by_style": {
+          "blind:claim_form": {
+            "recall": 1.0,
+            "support": 306
+          },
+          "blind:lab_report": {
+            "recall": 0.6,
+            "support": 270
+          },
+          "blind:nursing_note": {
+            "recall": 0.9291,
+            "support": 141
+          },
+          "blind:prescription": {
+            "recall": 1.0,
+            "support": 192
+          }
+        },
+        "by_noise": {
+          "caps+reversed": {
+            "recall": 0.9,
+            "support": 10
+          },
+          "clean": {
+            "recall": 0.7782,
+            "support": 487
+          },
+          "devanagari": {
+            "recall": 0.8235,
+            "support": 17
+          },
+          "first-name+ji": {
+            "recall": 1.0,
+            "support": 16
+          },
+          "format": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "honorific+surname": {
+            "recall": 1.0,
+            "support": 19
+          },
+          "initials": {
+            "recall": 1.0,
+            "support": 10
+          },
+          "last-name-first": {
+            "recall": 0.8696,
+            "support": 23
+          },
+          "line-split": {
+            "recall": 1.0,
+            "support": 22
+          },
+          "ocr": {
+            "recall": 1.0,
+            "support": 28
+          },
+          "relative": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "repeat": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "spacing": {
+            "recall": 1.0,
+            "support": 77
+          },
+          "unlabelled-relative": {
+            "recall": 0.9362,
+            "support": 47
+          }
+        },
+        "names": {
+          "in_gazetteer": 0.9962,
+          "held_out": 0.9318,
+          "support_in": 265,
+          "support_held_out": 132
+        },
+        "ms_per_doc": 7.43
+      }
+    },
+    {
+      "key": "no_propagation",
+      "name": "MedSecure without propagation",
+      "description": "Ablation: no name propagation",
+      "overall": {
+        "recall": 0.9805,
+        "precision": 0.9699,
+        "f2": 0.9784,
+        "detection_leak_rate": 0.1367,
+        "false_positives": 65
+      },
+      "by_category": {
+        "ADDRESS": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 195
+        },
+        "AGE": {
+          "recall": 1.0,
+          "typed_recall": 0.9533,
+          "support": 300
+        },
+        "CLINICIAN": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 195
+        },
+        "DATE": {
+          "recall": 1.0,
+          "typed_recall": 0.6349,
+          "support": 252
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 48
+        },
+        "ID": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 325
+        },
+        "NAME": {
+          "recall": 0.9399,
+          "typed_recall": 0.9296,
+          "support": 682
+        },
+        "PHONE": {
+          "recall": 1.0,
+          "typed_recall": 0.9567,
+          "support": 300
+        }
+      },
+      "by_style": {
+        "devanagari": {
+          "recall": 0.9881,
+          "support": 336
+        },
+        "english": {
+          "recall": 0.9951,
+          "support": 820
+        },
+        "hinglish": {
+          "recall": 0.9673,
+          "support": 520
+        },
+        "referral": {
+          "recall": 0.9524,
+          "support": 336
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 285
+        }
+      },
+      "by_noise": {
+        "caps+reversed": {
+          "recall": 0.5714,
+          "support": 21
+        },
+        "clean": {
+          "recall": 1.0,
+          "support": 1266
+        },
+        "devanagari": {
+          "recall": 0.8734,
+          "support": 79
+        },
+        "first-name+ji": {
+          "recall": 1.0,
+          "support": 31
+        },
+        "format": {
+          "recall": 1.0,
+          "support": 97
+        },
+        "honorific": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "honorific+surname": {
+          "recall": 1.0,
+          "support": 28
+        },
+        "initials": {
+          "recall": 0.8571,
+          "support": 21
+        },
+        "last-name-first": {
+          "recall": 0.7619,
+          "support": 63
+        },
+        "latin-mention": {
+          "recall": 0.9167,
+          "support": 48
+        },
+        "line-split": {
+          "recall": 1.0,
+          "support": 66
+        },
+        "ocr": {
+          "recall": 1.0,
+          "support": 76
+        },
+        "relative": {
+          "recall": 1.0,
+          "support": 82
+        },
+        "spacing": {
+          "recall": 1.0,
+          "support": 257
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 57
+        },
+        "unlabelled-relative": {
+          "recall": 1.0,
+          "support": 57
+        }
+      },
+      "names": {
+        "in_gazetteer": 0.9803,
+        "held_out": 0.8571,
+        "support_in": 458,
+        "support_held_out": 224
+      },
+      "ms_per_doc": 8.66,
+      "blind": {
+        "overall": {
+          "recall": 0.8503,
+          "precision": 0.8996,
+          "f2": 0.8597,
+          "detection_leak_rate": 0.36,
+          "false_positives": 94
+        },
+        "by_category": {
+          "ADDRESS": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 51
+          },
+          "AGE": {
+            "recall": 0.4706,
+            "typed_recall": 0.4706,
+            "support": 102
+          },
+          "CLINICIAN": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 54
+          },
+          "DATE": {
+            "recall": 1.0,
+            "typed_recall": 0.9714,
+            "support": 105
+          },
+          "ID": {
+            "recall": 0.4857,
+            "typed_recall": 0.4857,
+            "support": 105
+          },
+          "NAME": {
+            "recall": 0.9496,
+            "typed_recall": 0.8212,
+            "support": 397
+          },
+          "PHONE": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 95
+          }
+        },
+        "by_style": {
+          "blind:claim_form": {
+            "recall": 1.0,
+            "support": 306
+          },
+          "blind:lab_report": {
+            "recall": 0.6,
+            "support": 270
+          },
+          "blind:nursing_note": {
+            "recall": 0.8936,
+            "support": 141
+          },
+          "blind:prescription": {
+            "recall": 0.974,
+            "support": 192
+          }
+        },
+        "by_noise": {
+          "caps+reversed": {
+            "recall": 0.9,
+            "support": 10
+          },
+          "clean": {
+            "recall": 0.7782,
+            "support": 487
+          },
+          "devanagari": {
+            "recall": 0.5294,
+            "support": 17
+          },
+          "first-name+ji": {
+            "recall": 1.0,
+            "support": 16
+          },
+          "format": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "honorific+surname": {
+            "recall": 1.0,
+            "support": 19
+          },
+          "initials": {
+            "recall": 1.0,
+            "support": 10
+          },
+          "last-name-first": {
+            "recall": 0.6522,
+            "support": 23
+          },
+          "line-split": {
+            "recall": 1.0,
+            "support": 22
+          },
+          "ocr": {
+            "recall": 1.0,
+            "support": 28
+          },
+          "relative": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "repeat": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "spacing": {
+            "recall": 1.0,
+            "support": 77
+          },
+          "unlabelled-relative": {
+            "recall": 0.9362,
+            "support": 47
+          }
+        },
+        "names": {
+          "in_gazetteer": 0.9774,
+          "held_out": 0.8939,
+          "support_in": 265,
+          "support_held_out": 132
+        },
+        "ms_per_doc": 7.27
+      }
+    },
+    {
+      "key": "no_gazetteer",
+      "name": "MedSecure without gazetteer",
+      "description": "Ablation: no Indian name gazetteer",
+      "overall": {
+        "recall": 0.9986,
+        "precision": 0.9703,
+        "f2": 0.9928,
+        "detection_leak_rate": 0.01,
+        "false_positives": 65
+      },
+      "by_category": {
+        "ADDRESS": {
+          "recall": 1.0,
+          "typed_recall": 0.9846,
+          "support": 195
+        },
+        "AGE": {
+          "recall": 1.0,
+          "typed_recall": 0.9533,
+          "support": 300
+        },
+        "CLINICIAN": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 195
+        },
+        "DATE": {
+          "recall": 1.0,
+          "typed_recall": 0.6627,
+          "support": 252
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 48
+        },
+        "ID": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 325
+        },
+        "NAME": {
+          "recall": 0.9956,
+          "typed_recall": 0.9897,
+          "support": 682
+        },
+        "PHONE": {
+          "recall": 1.0,
+          "typed_recall": 0.9567,
+          "support": 300
+        }
+      },
+      "by_style": {
+        "devanagari": {
+          "recall": 0.9911,
+          "support": 336
+        },
+        "english": {
+          "recall": 1.0,
+          "support": 820
+        },
+        "hinglish": {
+          "recall": 1.0,
+          "support": 520
+        },
+        "referral": {
+          "recall": 1.0,
+          "support": 336
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 285
+        }
+      },
+      "by_noise": {
+        "caps+reversed": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "clean": {
+          "recall": 1.0,
+          "support": 1266
+        },
+        "devanagari": {
+          "recall": 1.0,
+          "support": 79
+        },
+        "first-name+ji": {
+          "recall": 1.0,
+          "support": 31
+        },
+        "format": {
+          "recall": 1.0,
+          "support": 97
+        },
+        "honorific": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "honorific+surname": {
+          "recall": 1.0,
+          "support": 28
+        },
+        "initials": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "last-name-first": {
+          "recall": 1.0,
+          "support": 63
+        },
+        "latin-mention": {
+          "recall": 0.9375,
+          "support": 48
+        },
+        "line-split": {
+          "recall": 1.0,
+          "support": 66
+        },
+        "ocr": {
+          "recall": 1.0,
+          "support": 76
+        },
+        "relative": {
+          "recall": 1.0,
+          "support": 82
+        },
+        "spacing": {
+          "recall": 1.0,
+          "support": 257
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 57
+        },
+        "unlabelled-relative": {
+          "recall": 1.0,
+          "support": 57
+        }
+      },
+      "names": {
+        "in_gazetteer": 0.9934,
+        "held_out": 1.0,
+        "support_in": 458,
+        "support_held_out": 224
+      },
+      "ms_per_doc": 8.45,
+      "blind": {
+        "overall": {
+          "recall": 0.8409,
+          "precision": 0.9465,
+          "f2": 0.8601,
+          "detection_leak_rate": 0.385,
+          "false_positives": 47
+        },
+        "by_category": {
+          "ADDRESS": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 51
+          },
+          "AGE": {
+            "recall": 0.4706,
+            "typed_recall": 0.4706,
+            "support": 102
+          },
+          "CLINICIAN": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 54
+          },
+          "DATE": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 105
+          },
+          "ID": {
+            "recall": 0.4857,
+            "typed_recall": 0.4857,
+            "support": 105
+          },
+          "NAME": {
+            "recall": 0.9295,
+            "typed_recall": 0.9295,
+            "support": 397
+          },
+          "PHONE": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 95
+          }
+        },
+        "by_style": {
+          "blind:claim_form": {
+            "recall": 1.0,
+            "support": 306
+          },
+          "blind:lab_report": {
+            "recall": 0.6,
+            "support": 270
+          },
+          "blind:nursing_note": {
+            "recall": 0.8014,
+            "support": 141
+          },
+          "blind:prescription": {
+            "recall": 1.0,
+            "support": 192
+          }
+        },
+        "by_noise": {
+          "caps+reversed": {
+            "recall": 0.6,
+            "support": 10
+          },
+          "clean": {
+            "recall": 0.7782,
+            "support": 487
+          },
+          "devanagari": {
+            "recall": 0.7647,
+            "support": 17
+          },
+          "first-name+ji": {
+            "recall": 1.0,
+            "support": 16
+          },
+          "format": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "honorific+surname": {
+            "recall": 1.0,
+            "support": 19
+          },
+          "initials": {
+            "recall": 1.0,
+            "support": 10
+          },
+          "last-name-first": {
+            "recall": 0.5652,
+            "support": 23
+          },
+          "line-split": {
+            "recall": 1.0,
+            "support": 22
+          },
+          "ocr": {
+            "recall": 1.0,
+            "support": 28
+          },
+          "relative": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "repeat": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "spacing": {
+            "recall": 1.0,
+            "support": 77
+          },
+          "unlabelled-relative": {
+            "recall": 0.7872,
+            "support": 47
+          }
+        },
+        "names": {
+          "in_gazetteer": 0.9321,
+          "held_out": 0.9242,
+          "support_in": 265,
+          "support_held_out": 132
+        },
+        "ms_per_doc": 7.14
+      }
+    },
+    {
+      "key": "no_ner",
+      "name": "MedSecure without NER",
+      "description": "Ablation: deterministic layers only",
+      "overall": {
+        "recall": 1.0,
+        "precision": 0.9702,
+        "f2": 0.9939,
+        "detection_leak_rate": 0.0,
+        "false_positives": 65
+      },
+      "by_category": {
+        "ADDRESS": {
+          "recall": 1.0,
+          "typed_recall": 0.9846,
+          "support": 195
+        },
+        "AGE": {
+          "recall": 1.0,
+          "typed_recall": 0.9533,
+          "support": 300
+        },
+        "CLINICIAN": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 195
+        },
+        "DATE": {
+          "recall": 1.0,
+          "typed_recall": 0.6349,
+          "support": 252
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 48
+        },
+        "ID": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 325
+        },
+        "NAME": {
+          "recall": 1.0,
+          "typed_recall": 0.9941,
+          "support": 682
+        },
+        "PHONE": {
+          "recall": 1.0,
+          "typed_recall": 0.9567,
+          "support": 300
+        }
+      },
+      "by_style": {
+        "devanagari": {
+          "recall": 1.0,
+          "support": 336
+        },
+        "english": {
+          "recall": 1.0,
+          "support": 820
+        },
+        "hinglish": {
+          "recall": 1.0,
+          "support": 520
+        },
+        "referral": {
+          "recall": 1.0,
+          "support": 336
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 285
+        }
+      },
+      "by_noise": {
+        "caps+reversed": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "clean": {
+          "recall": 1.0,
+          "support": 1266
+        },
+        "devanagari": {
+          "recall": 1.0,
+          "support": 79
+        },
+        "first-name+ji": {
+          "recall": 1.0,
+          "support": 31
+        },
+        "format": {
+          "recall": 1.0,
+          "support": 97
+        },
+        "honorific": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "honorific+surname": {
+          "recall": 1.0,
+          "support": 28
+        },
+        "initials": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "last-name-first": {
+          "recall": 1.0,
+          "support": 63
+        },
+        "latin-mention": {
+          "recall": 1.0,
+          "support": 48
+        },
+        "line-split": {
+          "recall": 1.0,
+          "support": 66
+        },
+        "ocr": {
+          "recall": 1.0,
+          "support": 76
+        },
+        "relative": {
+          "recall": 1.0,
+          "support": 82
+        },
+        "spacing": {
+          "recall": 1.0,
+          "support": 257
+        },
+        "unlabelled": {
+          "recall": 1.0,
+          "support": 57
+        },
+        "unlabelled-relative": {
+          "recall": 1.0,
+          "support": 57
+        }
+      },
+      "names": {
+        "in_gazetteer": 1.0,
+        "held_out": 1.0,
+        "support_in": 458,
+        "support_held_out": 224
+      },
+      "ms_per_doc": 1.85,
+      "blind": {
+        "overall": {
+          "recall": 0.8433,
+          "precision": 0.8989,
+          "f2": 0.8538,
+          "detection_leak_rate": 0.365,
+          "false_positives": 94
+        },
+        "by_category": {
+          "ADDRESS": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 51
+          },
+          "AGE": {
+            "recall": 0.4706,
+            "typed_recall": 0.4706,
+            "support": 102
+          },
+          "CLINICIAN": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 54
+          },
+          "DATE": {
+            "recall": 1.0,
+            "typed_recall": 0.9714,
+            "support": 105
+          },
+          "ID": {
+            "recall": 0.4857,
+            "typed_recall": 0.4857,
+            "support": 105
+          },
+          "NAME": {
+            "recall": 0.9345,
+            "typed_recall": 0.9345,
+            "support": 397
+          },
+          "PHONE": {
+            "recall": 1.0,
+            "typed_recall": 1.0,
+            "support": 95
+          }
+        },
+        "by_style": {
+          "blind:claim_form": {
+            "recall": 1.0,
+            "support": 306
+          },
+          "blind:lab_report": {
+            "recall": 0.6,
+            "support": 270
+          },
+          "blind:nursing_note": {
+            "recall": 0.8156,
+            "support": 141
+          },
+          "blind:prescription": {
+            "recall": 1.0,
+            "support": 192
+          }
+        },
+        "by_noise": {
+          "caps+reversed": {
+            "recall": 0.9,
+            "support": 10
+          },
+          "clean": {
+            "recall": 0.7782,
+            "support": 487
+          },
+          "devanagari": {
+            "recall": 0.8235,
+            "support": 17
+          },
+          "first-name+ji": {
+            "recall": 1.0,
+            "support": 16
+          },
+          "format": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "honorific+surname": {
+            "recall": 1.0,
+            "support": 19
+          },
+          "initials": {
+            "recall": 0.6,
+            "support": 10
+          },
+          "last-name-first": {
+            "recall": 0.5217,
+            "support": 23
+          },
+          "line-split": {
+            "recall": 1.0,
+            "support": 22
+          },
+          "ocr": {
+            "recall": 1.0,
+            "support": 28
+          },
+          "relative": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "repeat": {
+            "recall": 1.0,
+            "support": 51
+          },
+          "spacing": {
+            "recall": 1.0,
+            "support": 77
+          },
+          "unlabelled-relative": {
+            "recall": 0.8511,
+            "support": 47
+          }
+        },
+        "names": {
+          "in_gazetteer": 0.9698,
+          "held_out": 0.8636,
+          "support_in": 265,
+          "support_held_out": 132
+        },
+        "ms_per_doc": 1.63
+      }
+    },
+    {
+      "key": "presidio",
+      "name": "Microsoft Presidio (default)",
+      "description": "AnalyzerEngine defaults, spaCy en_core_web_sm",
+      "overall": {
+        "recall": 0.5623,
+        "precision": 0.7154,
+        "f2": 0.5875,
+        "detection_leak_rate": 0.8767,
+        "false_positives": 904
+      },
+      "by_category": {
+        "ADDRESS": {
+          "recall": 0.2667,
+          "typed_recall": 0.0,
+          "support": 195
+        },
+        "AGE": {
+          "recall": 0.37,
+          "typed_recall": 0.0,
+          "support": 300
+        },
+        "CLINICIAN": {
+          "recall": 1.0,
+          "typed_recall": 0.0,
+          "support": 195
+        },
+        "DATE": {
+          "recall": 0.8492,
+          "typed_recall": 0.8492,
+          "support": 252
+        },
+        "EMAIL": {
+          "recall": 1.0,
+          "typed_recall": 1.0,
+          "support": 48
+        },
+        "ID": {
+          "recall": 0.3015,
+          "typed_recall": 0.0246,
+          "support": 325
+        },
+        "NAME": {
+          "recall": 0.5968,
+          "typed_recall": 0.5191,
+          "support": 682
+        },
+        "PHONE": {
+          "recall": 0.84,
+          "typed_recall": 0.8,
+          "support": 300
+        }
+      },
+      "by_style": {
+        "devanagari": {
+          "recall": 0.4881,
+          "support": 336
+        },
+        "english": {
+          "recall": 0.4902,
+          "support": 820
+        },
+        "hinglish": {
+          "recall": 0.5577,
+          "support": 520
+        },
+        "referral": {
+          "recall": 0.7827,
+          "support": 336
+        },
+        "unlabelled": {
+          "recall": 0.9053,
+          "support": 285
+        }
+      },
+      "by_noise": {
+        "caps+reversed": {
+          "recall": 0.3333,
+          "support": 21
+        },
+        "clean": {
+          "recall": 0.5782,
+          "support": 1266
+        },
+        "devanagari": {
+          "recall": 0.0127,
+          "support": 79
+        },
+        "first-name+ji": {
+          "recall": 0.5806,
+          "support": 31
+        },
+        "format": {
+          "recall": 0.6082,
+          "support": 97
+        },
+        "honorific": {
+          "recall": 0.8125,
+          "support": 48
+        },
+        "honorific+surname": {
+          "recall": 0.6429,
+          "support": 28
+        },
+        "initials": {
+          "recall": 1.0,
+          "support": 21
+        },
+        "last-name-first": {
+          "recall": 0.619,
+          "support": 63
+        },
+        "latin-mention": {
+          "recall": 0.7708,
+          "support": 48
+        },
+        "line-split": {
+          "recall": 0.2576,
+          "support": 66
+        },
+        "ocr": {
+          "recall": 0.3553,
+          "support": 76
+        },
+        "relative": {
+          "recall": 0.5,
+          "support": 82
+        },
+        "spacing": {
+          "recall": 0.8755,
+          "support": 257
+        },
+        "unlabelled": {
+          "recall": 0.7368,
+          "support": 57
+        },
+        "unlabelled-relative": {
+          "recall": 0.9474,
+          "support": 57
+        }
+      },
+      "names": {
+        "in_gazetteer": 0.5939,
+        "held_out": 0.6027,
+        "support_in": 458,
+        "support_held_out": 224
+      },
+      "ms_per_doc": 10.73,
+      "blind": {
+        "overall": {
+          "recall": 0.5977,
+          "precision": 0.5926,
+          "f2": 0.5967,
+          "detection_leak_rate": 0.88,
+          "false_positives": 576
+        },
+        "by_category": {
+          "ADDRESS": {
+            "recall": 0.4118,
+            "typed_recall": 0.0,
+            "support": 51
+          },
+          "AGE": {
+            "recall": 0.0784,
+            "typed_recall": 0.0,
+            "support": 102
+          },
+          "CLINICIAN": {
+            "recall": 1.0,
+            "typed_recall": 0.0,
+            "support": 54
+          },
+          "DATE": {
+            "recall": 0.8286,
+            "typed_recall": 0.8286,
+            "support": 105
+          },
+          "ID": {
+            "recall": 0.5524,
+            "typed_recall": 0.0,
+            "support": 105
+          },
+          "NAME": {
+            "recall": 0.6524,
+            "typed_recall": 0.5894,
+            "support": 397
+          },
+          "PHONE": {
+            "recall": 0.8211,
+            "typed_recall": 0.7158,
+            "support": 95
+          }
+        },
+        "by_style": {
+          "blind:claim_form": {
+            "recall": 0.6176,
+            "support": 306
+          },
+          "blind:lab_report": {
+            "recall": 0.5926,
+            "support": 270
+          },
+          "blind:nursing_note": {
+            "recall": 0.7447,
+            "support": 141
+          },
+          "blind:prescription": {
+            "recall": 0.5781,
+            "support": 192
+          }
+        },
+        "by_noise": {
+          "caps+reversed": {
+            "recall": 0.0,
+            "support": 10
+          },
+          "clean": {
+            "recall": 0.5811,
+            "support": 487
+          },
+          "devanagari": {
+            "recall": 0.1176,
+            "support": 17
+          },
+          "first-name+ji": {
+            "recall": 0.4375,
+            "support": 16
+          },
+          "format": {
+            "recall": 0.6471,
+            "support": 51
+          },
+          "honorific+surname": {
+            "recall": 0.8421,
+            "support": 19
+          },
+          "initials": {
+            "recall": 1.0,
+            "support": 10
+          },
+          "last-name-first": {
+            "recall": 0.6087,
+            "support": 23
+          },
+          "line-split": {
+            "recall": 0.4545,
+            "support": 22
+          },
+          "ocr": {
+            "recall": 0.25,
+            "support": 28
+          },
+          "relative": {
+            "recall": 0.5294,
+            "support": 51
+          },
+          "repeat": {
+            "recall": 0.8824,
+            "support": 51
+          },
+          "spacing": {
+            "recall": 0.9221,
+            "support": 77
+          },
+          "unlabelled-relative": {
+            "recall": 0.8511,
+            "support": 47
+          }
+        },
+        "names": {
+          "in_gazetteer": 0.6415,
+          "held_out": 0.6742,
+          "support_in": 265,
+          "support_held_out": 132
+        },
+        "ms_per_doc": 8.12
+      }
+    }
+  ],
+  "residual": {
+    "documents": 300,
+    "documents_with_residual_identifier": 0,
+    "residual_leak_rate": 0.0,
+    "verifier_outcomes": {
+      "PASSED_REQUIRED_CHECKS": 300
+    },
+    "ms_per_doc": 10.6
+  },
+  "residual_blind": {
+    "documents": 200,
+    "documents_with_residual_identifier": 2,
+    "residual_leak_rate": 0.01,
+    "verifier_outcomes": {
+      "PASSED_REQUIRED_CHECKS": 192,
+      "HITL_REQUIRED": 8
+    },
+    "ms_per_doc": 9.5
+  },
+  "machine": {
+    "python": "3.12.16",
+    "cpu": "x86_64",
+    "cores": 16
+  },
+  "notes": [
+    "Synthetic data written by the same team that wrote the detector. The development set was used while tuning (its scores are optimistic); the blind set uses templates written afterwards and never tuned on.",
+    "Held-out names (never in the gazetteer) guard against dictionary overlap; real hospital data will differ.",
+    "Clinician names are scored separately and excluded from the PII recall: policies may keep them.",
+    "Presidio is run with its default recognizers and the same small spaCy model, without Indian customisation; it is a baseline, not a criticism of Presidio, which MedSecure's design builds on."
+  ]
+}

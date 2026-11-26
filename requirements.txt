@@ -1,0 +1,2 @@
+rapidfuzz>=3.9,<4
+indic-transliteration>=2.3,<3

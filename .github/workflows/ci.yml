@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (incl. PostgreSQL RLS)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      MEDSHIELD_TEST_PG_ADMIN_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: OCR engine (English + Hindi)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin
+      - name: Install
+        run: |
+          pip install -e "backend[dev,ner,postgres,browser]"
+          python -m spacy download en_core_web_sm
+      - name: Test
+        working-directory: backend
+        run: python -m pytest -q -rs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build console for browser checks
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Install test browser
+        run: python -m playwright install --with-deps chromium
+      - name: Desktop and mobile user journeys
+        run: python frontend/tests/console_e2e.py
+
+  frontend:
+    name: Console build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+
+  docker:
+    name: Container image smoke test
+    runs-on: ubuntu-24.04
+    needs: [frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t medshield:ci .
+      - name: Run hardened container (read-only, no capabilities)
+        run: |
+          docker run -d --name ms -p 8000:8000 --read-only --tmpfs /tmp --tmpfs /data:uid=10001,gid=10001,mode=0700 --cap-drop ALL \
+            --security-opt no-new-privileges -e MEDSHIELD_SEED_DEMO=1 medshield:ci
+          for i in $(seq 1 60); do curl -fsS localhost:8000/api/health && break; sleep 2; done
+      - name: Smoke test the API
+        run: |
+          curl -fsS localhost:8000/api/health
+          curl -fsS -c jar -H 'content-type: application/json' \
+            -d '{"organisation":"Smoke Test Clinic","name":"Smoke Test User","email":"smoke@example.test","password":"Qv8!NectarRiver57"}' localhost:8000/api/auth/signup > /dev/null
+          CSRF=$(grep ms_csrf jar | awk '{print $7}')
+          curl -fsS -b jar -H "x-csrf-token: $CSRF" -H 'content-type: application/json' \
+            -d '{"text":"Patient Name: Ram Kumar Sharma, Mob 98765 43210","policy":"public"}' \
+            localhost:8000/api/analyze | python3 -c "import json,sys; r=json.load(sys.stdin); print(r['output']); assert 'Sharma' not in r['output'] and r['verification']['outcome']=='PASSED_REQUIRED_CHECKS'"
+          curl -fsS localhost:8000/ | grep -q "MedSecure Console"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs ms

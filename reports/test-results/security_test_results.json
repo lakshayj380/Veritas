@@ -1,0 +1,549 @@
+{
+  "timestamp": "2026-11-25T06:48:15Z",
+  "summary": {
+    "total": 67,
+    "passed": 62,
+    "failed": 0,
+    "skipped": 5,
+    "pass_rate": 92.5,
+    "exit_code": 0
+  },
+  "results": [
+    {
+      "test_id": "S01",
+      "name": "test_s01_session_replay_after_logout",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 38.19,
+      "longrepr": null
+    },
+    {
+      "test_id": "S02",
+      "name": "test_s02_unauthenticated_protected_api_access",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 7.13,
+      "longrepr": null
+    },
+    {
+      "test_id": "S03",
+      "name": "test_s03_csrf_protection",
+      "category": "CSRF",
+      "status": "PASS",
+      "duration_ms": 28.74,
+      "longrepr": null
+    },
+    {
+      "test_id": "S04",
+      "name": "test_s04_aes_gcm_ciphertext_tampering",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.31,
+      "longrepr": null
+    },
+    {
+      "test_id": "S05",
+      "name": "test_s05_wrong_tenant_encryption_context",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.07,
+      "longrepr": null
+    },
+    {
+      "test_id": "S06",
+      "name": "test_s06_wrong_object_encryption_context",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "longrepr": null
+    },
+    {
+      "test_id": "S07",
+      "name": "test_s07_failed_required_check_rejects",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "S08",
+      "name": "test_s08_long_message_pii_logging_bypass",
+      "category": "Logging",
+      "status": "PASS",
+      "duration_ms": 8.18,
+      "longrepr": null
+    },
+    {
+      "test_id": "S09",
+      "name": "test_s09_parser_worker_environment_and_network_isolation",
+      "category": "Sandboxing",
+      "status": "PASS",
+      "duration_ms": 729.85,
+      "longrepr": null
+    },
+    {
+      "test_id": "S10",
+      "name": "test_s10_postgresql_rls_or_tenant_isolation",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 38.51,
+      "longrepr": null
+    },
+    {
+      "test_id": "S11",
+      "name": "test_s11_frontend_xss_sanitization",
+      "category": "Frontend Injection",
+      "status": "PASS",
+      "duration_ms": 6.04,
+      "longrepr": null
+    },
+    {
+      "test_id": "S12",
+      "name": "test_s12_pdf_pii_recovery",
+      "category": "Privacy",
+      "status": "PASS",
+      "duration_ms": 708.48,
+      "longrepr": null
+    },
+    {
+      "test_id": "S13",
+      "name": "test_s13_unauthorized_and_stale_export_access",
+      "category": "Export Integrity",
+      "status": "PASS",
+      "duration_ms": 1.43,
+      "longrepr": null
+    },
+    {
+      "test_id": "S14",
+      "name": "test_s14_audit_tampering_honeytokens_crypto_shredding",
+      "category": "Intrusion Detection",
+      "status": "PASS",
+      "duration_ms": 3.47,
+      "longrepr": null
+    },
+    {
+      "test_id": "S15",
+      "name": "test_s15_persistent_logging_leakage",
+      "category": "Logging",
+      "status": "PASS",
+      "duration_ms": 0.14,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-01",
+      "name": "test_auth_01_unauthenticated_api_access",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 11.53,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-02",
+      "name": "test_auth_02_session_replay_after_logout",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 58.17,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-03",
+      "name": "test_auth_03_password_change_token_revocation",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 54.69,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-04",
+      "name": "test_auth_04_forged_jwt_signature",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 68.22,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-05",
+      "name": "test_auth_05_expired_jwt_rejection",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 14.53,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUTH-06",
+      "name": "test_auth_06_concurrent_session_isolation",
+      "category": "Authentication",
+      "status": "PASS",
+      "duration_ms": 92.43,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-RBAC-01",
+      "name": "test_rbac_01_admin_original_access_denied",
+      "category": "Authorization",
+      "status": "PASS",
+      "duration_ms": 42.68,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-RBAC-02",
+      "name": "test_rbac_02_clinician_approval_privilege_escalation_denied",
+      "category": "Authorization",
+      "status": "PASS",
+      "duration_ms": 48.1,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-RBAC-03",
+      "name": "test_rbac_03_stepup_authentication_required",
+      "category": "Authorization",
+      "status": "PASS",
+      "duration_ms": 0.09,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-RBAC-04",
+      "name": "test_rbac_04_reviewer_deletion_denied",
+      "category": "Authorization",
+      "status": "PASS",
+      "duration_ms": 51.56,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-IDOR-01",
+      "name": "test_idor_01_cross_tenant_document_access_denied",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 52.58,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-IDOR-02",
+      "name": "test_idor_02_cross_tenant_findings_denied",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 45.04,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-IDOR-03",
+      "name": "test_idor_03_cross_tenant_export_download_denied",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 40.41,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-IDOR-04",
+      "name": "test_idor_04_cross_tenant_document_delete_denied",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 35.73,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-IDOR-05",
+      "name": "test_idor_05_cross_tenant_document_approve_denied",
+      "category": "Tenant Isolation",
+      "status": "PASS",
+      "duration_ms": 35.09,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CSRF-01",
+      "name": "test_csrf_01_missing_csrf_header_rejected",
+      "category": "CSRF",
+      "status": "PASS",
+      "duration_ms": 30.01,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CSRF-02",
+      "name": "test_csrf_02_invalid_csrf_header_rejected",
+      "category": "CSRF",
+      "status": "PASS",
+      "duration_ms": 29.6,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CORS-01",
+      "name": "test_cors_01_untrusted_origin_rejected",
+      "category": "CORS",
+      "status": "PASS",
+      "duration_ms": 1.64,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-API-01",
+      "name": "test_api_01_sqli_protection",
+      "category": "API Security",
+      "status": "PASS",
+      "duration_ms": 33.23,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-API-02",
+      "name": "test_api_02_path_traversal_protection",
+      "category": "API Security",
+      "status": "PASS",
+      "duration_ms": 35.27,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CRYPTO-01",
+      "name": "test_crypto_01_ciphertext_bit_flipping",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.1,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CRYPTO-02",
+      "name": "test_crypto_02_cross_tenant_aad_swapping",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CRYPTO-03",
+      "name": "test_crypto_03_crypto_shredding_unrecoverable",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 7.48,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-CRYPTO-04",
+      "name": "test_crypto_04_wrong_key_version_unwrap",
+      "category": "Cryptography",
+      "status": "PASS",
+      "duration_ms": 0.08,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-DB-01",
+      "name": "test_db_01_plaintext_pii_absence_in_database",
+      "category": "Database Security",
+      "status": "PASS",
+      "duration_ms": 0.43,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-AUDIT-01",
+      "name": "test_audit_01_hash_chain_tamper_detection",
+      "category": "Intrusion Detection",
+      "status": "PASS",
+      "duration_ms": 0.7,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-HONEY-01",
+      "name": "test_honey_01_honeytoken_alert_generation",
+      "category": "Intrusion Detection",
+      "status": "PASS",
+      "duration_ms": 0.42,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-01",
+      "name": "test_upl_01_malformed_pdf_handled_safely",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 0.15,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-02",
+      "name": "test_upl_02_truncated_pdf_handled_safely",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 191.85,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-03",
+      "name": "test_upl_03_hidden_text_layer_detected",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 47.13,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-04",
+      "name": "test_upl_04_white_on_white_text_detected",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 48.09,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-05",
+      "name": "test_upl_05_pdf_metadata_pii_sanitized",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 160.12,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-06",
+      "name": "test_upl_06_embedded_attachment_pii_sanitized",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 2.01,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-07",
+      "name": "test_upl_07_filename_path_traversal_neutralized",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 4.88,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-08",
+      "name": "test_upl_08_csv_formula_injection_neutralized",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 1.9,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-09",
+      "name": "test_upl_09_oversized_file_rejected",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 93.05,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-10",
+      "name": "test_upl_10_pdf_script_marker_stripped",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 49.97,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-UPL-11",
+      "name": "test_upl_11_devanagari_unicode_pdf_processed",
+      "category": "File Ingestion",
+      "status": "PASS",
+      "duration_ms": 47.3,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-LEAK-01",
+      "name": "test_leak_01_canary_purged_from_protected_pdf",
+      "category": "Data Leakage",
+      "status": "PASS",
+      "duration_ms": 52.6,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-LEAK-02",
+      "name": "test_leak_02_canary_purged_from_recipient_export",
+      "category": "Data Leakage",
+      "status": "PASS",
+      "duration_ms": 52.96,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-LEAK-03",
+      "name": "test_leak_03_canary_absent_from_database_metadata",
+      "category": "Data Leakage",
+      "status": "PASS",
+      "duration_ms": 4.21,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-LEAK-04",
+      "name": "test_leak_04_canary_sanitized_in_log_streams",
+      "category": "Data Leakage",
+      "status": "PASS",
+      "duration_ms": 0.1,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-VERIF-01",
+      "name": "test_verif_01_all_required_checks_pass",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-VERIF-02",
+      "name": "test_verif_02_confirmed_leak_takes_precedence_over_error",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-VERIF-03",
+      "name": "test_verif_03_missing_mandatory_check_fails_closed",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-VERIF-04",
+      "name": "test_verif_04_failed_check_without_issue_fails_closed",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-VERIF-05",
+      "name": "test_verif_05_duplicate_check_names_fails_closed",
+      "category": "Verification",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-STRESS-01",
+      "name": "test_stress_01_concurrency_1",
+      "category": "Stress & Concurrency",
+      "status": "SKIPPED",
+      "duration_ms": 0.05,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-STRESS-02",
+      "name": "test_stress_02_concurrency_2",
+      "category": "Stress & Concurrency",
+      "status": "SKIPPED",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-STRESS-03",
+      "name": "test_stress_03_concurrency_5",
+      "category": "Stress & Concurrency",
+      "status": "SKIPPED",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-STRESS-04",
+      "name": "test_stress_04_concurrency_10",
+      "category": "Stress & Concurrency",
+      "status": "SKIPPED",
+      "duration_ms": 0.03,
+      "longrepr": null
+    },
+    {
+      "test_id": "TEST-STRESS-05",
+      "name": "test_stress_05_concurrency_20",
+      "category": "Stress & Concurrency",
+      "status": "SKIPPED",
+      "duration_ms": 0.03,
+      "longrepr": null
+    }
+  ]
+}

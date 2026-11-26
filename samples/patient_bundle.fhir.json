@@ -1,0 +1,87 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [
+          {
+            "system": "https://healthid.abdm.gov.in",
+            "value": "91-2345-6789-0123"
+          },
+          {
+            "system": "urn:cch:uhid",
+            "value": "CCH-2024-00871"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Sharma",
+            "given": [
+              "Ram",
+              "Kumar"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1970-04-07",
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+91 98765 43210"
+          },
+          {
+            "system": "email",
+            "value": "ram.sharma54@gmail.com"
+          }
+        ],
+        "address": [
+          {
+            "line": [
+              "H.No 12, Gali No 4, Indira Nagar"
+            ],
+            "city": "Lucknow",
+            "district": "Lucknow",
+            "state": "Uttar Pradesh",
+            "postalCode": "226016",
+            "country": "IN"
+          }
+        ],
+        "contact": [
+          {
+            "relationship": [
+              {
+                "text": "son"
+              }
+            ],
+            "name": {
+              "family": "Sharma",
+              "given": [
+                "Rohit"
+              ]
+            },
+            "telecom": [
+              {
+                "system": "phone",
+                "value": "9812345670"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "code": {
+          "text": "Troponin I"
+        },
+        "valueString": "2.4 ng/mL (high). Informed Ram ji and son Rohit on 12/03/2024.",
+        "effectiveDateTime": "2024-03-12T10:30:00+05:30"
+      }
+    }
+  ]
+}

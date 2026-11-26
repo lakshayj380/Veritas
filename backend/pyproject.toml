@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medshield"
+version = "1.0.0"
+description = "Detection-first PII protection for messy, multilingual Indian medical records. No generative LLM."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - hackathon submission" }
+dependencies = [
+  "firebase-admin>=6.5,<8",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "python-multipart>=0.0.9",
+  "python-dotenv>=1,<2",
+  "sqlalchemy>=2.0",
+  "cryptography>=43",
+  "argon2-cffi>=23.1,<26",
+  "pyjwt>=2.9",
+  "rapidfuzz>=3.9",
+  "indic-transliteration>=2.3",
+  "pymupdf>=1.24",
+  "pillow>=10.4",
+  "opencv-python-headless>=4.10,<5",
+  "pytesseract>=0.3.13",
+  "openpyxl>=3.1",
+  "httpx>=0.27",
+  "firebase-admin>=6.5,<8",
+]
+
+[project.optional-dependencies]
+ner = ["spacy>=3.7"]
+benchmark = ["presidio-analyzer>=2.2", "spacy>=3.7"]
+qr = ["segno>=1.6"]
+postgres = ["psycopg[binary]>=3.2", "certifi>=2024.0", "alembic>=1.13,<2"]
+dev = ["pytest>=8", "httpx>=0.27", "segno>=1.6"]
+browser = ["playwright>=1.49", "psutil>=5.9"]
+trocr = ["torch==2.10.0", "transformers==4.57.1", "safetensors==0.6.2", "Pillow==11.3.0"]
+
+[tool.setuptools.packages.find]
+include = ["medshield*"]
+
+[tool.setuptools.package-data]
+"medshield.detection" = ["data/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

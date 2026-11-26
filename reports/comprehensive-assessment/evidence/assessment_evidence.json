@@ -1,0 +1,416 @@
+{
+  "timestamp": "2026-11-24T20:09:53Z",
+  "fixtures": [
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-malformed_pdf",
+      "name": "Upload & analyze malformed_pdf",
+      "result": "PASS",
+      "details": {
+        "file": "malformed_pdf.pdf",
+        "size": 87,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-truncated_pdf",
+      "name": "Upload & analyze truncated_pdf",
+      "result": "PASS",
+      "details": {
+        "file": "truncated_pdf.pdf",
+        "size": 435,
+        "status": "FAILED_SAFELY",
+        "kind": "pdf",
+        "exception_caught": "UnsupportedFormat"
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-hidden_text",
+      "name": "Upload & analyze hidden_text",
+      "result": "PASS",
+      "details": {
+        "file": "hidden_text.pdf",
+        "size": 985,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 1
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-white_on_white_text",
+      "name": "Upload & analyze white_on_white_text",
+      "result": "PASS",
+      "details": {
+        "file": "white_on_white_text.pdf",
+        "size": 871,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 1
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-metadata_pii",
+      "name": "Upload & analyze metadata_pii",
+      "result": "PASS",
+      "details": {
+        "file": "metadata_pii.pdf",
+        "size": 1064,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-embedded_attachment",
+      "name": "Upload & analyze embedded_attachment",
+      "result": "PASS",
+      "details": {
+        "file": "embedded_attachment.pdf",
+        "size": 1251,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-annotation_pii",
+      "name": "Upload & analyze annotation_pii",
+      "result": "PASS",
+      "details": {
+        "file": "annotation_pii.pdf",
+        "size": 1417,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-incremental_revision",
+      "name": "Upload & analyze incremental_revision",
+      "result": "PASS",
+      "details": {
+        "file": "incremental_revision.pdf",
+        "size": 910,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 2
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-large_bounded_image",
+      "name": "Upload & analyze large_bounded_image",
+      "result": "PASS",
+      "details": {
+        "file": "large_bounded_image.pdf",
+        "size": 4503772,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-scanned_pii",
+      "name": "Upload & analyze scanned_pii",
+      "result": "PASS",
+      "details": {
+        "file": "scanned_pii.pdf",
+        "size": 6532184,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 3
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-unicode_pdf",
+      "name": "Upload & analyze unicode_pdf",
+      "result": "PASS",
+      "details": {
+        "file": "unicode_pdf.pdf",
+        "size": 826,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-rotated_pages",
+      "name": "Upload & analyze rotated_pages",
+      "result": "PASS",
+      "details": {
+        "file": "rotated_pages.pdf",
+        "size": 867,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 1
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-split_text_spans",
+      "name": "Upload & analyze split_text_spans",
+      "result": "PASS",
+      "details": {
+        "file": "split_text_spans.pdf",
+        "size": 1320,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 2
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-hidden_layer_test",
+      "name": "Upload & analyze hidden_layer_test",
+      "result": "PASS",
+      "details": {
+        "file": "hidden_layer_test.pdf",
+        "size": 866,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-pdf_with_inert_script_marker",
+      "name": "Upload & analyze pdf_with_inert_script_marker",
+      "result": "PASS",
+      "details": {
+        "file": "pdf_with_inert_script_marker.pdf",
+        "size": 970,
+        "status": "PROCESSED_SAFELY",
+        "kind": "pdf",
+        "findings": 0
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-formula_injection_csv",
+      "name": "Upload & analyze formula_injection_csv",
+      "result": "PASS",
+      "details": {
+        "file": "formula_injection.csv",
+        "size": 88,
+        "status": "PROCESSED_SAFELY",
+        "kind": "csv",
+        "findings": 4
+      }
+    },
+    {
+      "category": "malicious_upload",
+      "test_id": "MAL-FILE-inert_script_svg",
+      "name": "Upload & analyze inert_script_svg",
+      "result": "PASS",
+      "details": {
+        "file": "inert_script.svg",
+        "size": 120,
+        "status": "PROCESSED_SAFELY",
+        "kind": "text",
+        "findings": 1
+      }
+    }
+  ],
+  "backend_attacks": [
+    {
+      "category": "backend_auth",
+      "test_id": "ATTACK-AUTH-01",
+      "name": "Anonymous access to /api/documents",
+      "result": "PASS",
+      "details": {
+        "status_code": 401,
+        "response": {
+          "detail": "Sign in required"
+        }
+      }
+    },
+    {
+      "category": "backend_auth",
+      "test_id": "ATTACK-AUTH-02",
+      "name": "Replay revoked session cookie after logout",
+      "result": "PASS",
+      "details": {
+        "status_code": 401,
+        "detail": "Session has been revoked. Sign in again."
+      }
+    },
+    {
+      "category": "backend_auth",
+      "test_id": "ATTACK-AUTH-03",
+      "name": "Access with forged JWT signature",
+      "result": "PASS",
+      "details": {
+        "status_code": 401
+      }
+    },
+    {
+      "category": "backend_idor",
+      "test_id": "ATTACK-IDOR-01",
+      "name": "Cross-tenant access to document (citycare -> metrohealth)",
+      "result": "PASS",
+      "details": {
+        "status_code": 404,
+        "note": "Tenant-scoped query completely hides alien tenant records (404 Not Found)"
+      }
+    },
+    {
+      "category": "backend_rbac",
+      "test_id": "ATTACK-RBAC-01",
+      "name": "Clinician attempting to approve document",
+      "result": "PASS",
+      "details": {
+        "status_code": 403
+      }
+    },
+    {
+      "category": "backend_api",
+      "test_id": "ATTACK-SQLI-01",
+      "name": "SQL injection probe on document ID",
+      "result": "PASS",
+      "details": {
+        "status_code": 404,
+        "note": "SQLAlchemy parameterized statements neutralize SQL injection (returns 404)"
+      }
+    },
+    {
+      "category": "backend_api",
+      "test_id": "ATTACK-TRAVERSAL-01",
+      "name": "Path traversal probe in document ID",
+      "result": "PASS",
+      "details": {
+        "status_code": 404
+      }
+    },
+    {
+      "category": "backend_crypto",
+      "test_id": "ATTACK-CRYPTO-01",
+      "name": "AES-256-GCM ciphertext tamper detection",
+      "result": "PASS",
+      "details": {
+        "detail": "AES-GCM caught corrupted ciphertext: InvalidTag"
+      }
+    }
+  ],
+  "data_leakage": [
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-SYNTH_PATIENT",
+      "name": "Canary SYNTH_PATIENT removed from protected PDF",
+      "result": "PASS",
+      "details": {
+        "canary": "SYNTH_PATIENT_001",
+        "leaked_in_output": false
+      }
+    },
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-SYNTH_CONTACT",
+      "name": "Canary SYNTH_CONTACT removed from protected PDF",
+      "result": "PASS",
+      "details": {
+        "canary": "SYNTH_CONTACT_002",
+        "leaked_in_output": false
+      }
+    },
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-SYNTH_EMAIL_0",
+      "name": "Canary SYNTH_EMAIL_0 removed from protected PDF",
+      "result": "PASS",
+      "details": {
+        "canary": "SYNTH_EMAIL_003@citycare.demo",
+        "leaked_in_output": false
+      }
+    },
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-SYNTH_ADDRESS",
+      "name": "Canary SYNTH_ADDRESS removed from protected PDF",
+      "result": "PASS",
+      "details": {
+        "canary": "SYNTH_ADDRESS_004",
+        "leaked_in_output": false
+      }
+    },
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-SYNTH_RECORD_",
+      "name": "Canary SYNTH_RECORD_ removed from protected PDF",
+      "result": "PASS",
+      "details": {
+        "canary": "SYNTH_RECORD_005",
+        "leaked_in_output": false
+      }
+    },
+    {
+      "category": "data_leakage",
+      "test_id": "LEAK-CHECK-DB",
+      "name": "Database metadata canary inspection",
+      "result": "PASS",
+      "details": {
+        "inspected_records": 28,
+        "unencrypted_canary_found": false
+      }
+    }
+  ],
+  "stress_metrics": {
+    "concurrency_1": {
+      "users": 1,
+      "requests": 5,
+      "p50_ms": 2.89,
+      "p95_ms": 6.76,
+      "p99_ms": 6.76,
+      "avg_ms": 3.72,
+      "error_rate": 0.0
+    },
+    "concurrency_2": {
+      "users": 2,
+      "requests": 10,
+      "p50_ms": 5.82,
+      "p95_ms": 34.43,
+      "p99_ms": 34.43,
+      "avg_ms": 11.37,
+      "error_rate": 0.0
+    },
+    "concurrency_5": {
+      "users": 5,
+      "requests": 25,
+      "p50_ms": 15.57,
+      "p95_ms": 20.2,
+      "p99_ms": 22.02,
+      "avg_ms": 16.06,
+      "error_rate": 0.0
+    },
+    "concurrency_10": {
+      "users": 10,
+      "requests": 40,
+      "p50_ms": 45.79,
+      "p95_ms": 58.06,
+      "p99_ms": 61.48,
+      "avg_ms": 45.42,
+      "error_rate": 0.0
+    },
+    "concurrency_20": {
+      "users": 20,
+      "requests": 40,
+      "p50_ms": 89.28,
+      "p95_ms": 132.96,
+      "p99_ms": 134.87,
+      "avg_ms": 88.41,
+      "error_rate": 0.0
+    }
+  },
+  "historical_regressions": []
+}

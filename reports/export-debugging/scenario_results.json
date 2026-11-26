@@ -1,0 +1,66 @@
+[
+  {
+    "scenario": 1,
+    "name": "Recipient 'Internal team'",
+    "status": "PASS",
+    "export_id": "1d62382dbeb341d69124d61e3b62a4ff",
+    "tokens": 20
+  },
+  {
+    "scenario": 2,
+    "name": "Recipient 'Research partner'",
+    "status": "PASS",
+    "export_id": "9a8b934295c943a4b87dd285ffd72bdf",
+    "tokens": 20
+  },
+  {
+    "scenario": 3,
+    "name": "Recipient 'Insurer / TPA'",
+    "status": "PASS",
+    "export_id": "3b2a940d20204de38360a744d360f5b9",
+    "tokens": 20
+  },
+  {
+    "scenario": 4,
+    "name": "Recipient 'Journal submission'",
+    "status": "PASS",
+    "export_id": "c4c72dd07ffb4ce1982f035693af04c8",
+    "tokens": 20
+  },
+  {
+    "scenario": 5,
+    "name": "Repeated Export (Determinism)",
+    "status": "PASS",
+    "sha256": "bec208058da089f64d3d8a48775b823b266a28bd2664b3b538aab6d22fe7f33a"
+  },
+  {
+    "scenario": 6,
+    "name": "Different Recipient Distinguishability",
+    "status": "PASS"
+  },
+  {
+    "scenario": 7,
+    "name": "Surviving Canary Fail-Closed Gate",
+    "status": "PASS"
+  },
+  {
+    "scenario": 8,
+    "name": "Approved Surrogate Provenance",
+    "status": "PASS",
+    "tokens_sampled": [
+      "ABHA",
+      "ABHIJIT",
+      "AGK"
+    ]
+  },
+  {
+    "scenario": 9,
+    "name": "Incomplete Verification Fail-Closed Gate",
+    "status": "PASS"
+  },
+  {
+    "scenario": 10,
+    "name": "Tamper Detection & Hash Binding",
+    "status": "PASS"
+  }
+]
