@@ -99,13 +99,13 @@ def _alternate() -> DetectionEngine:
 _TAG = re.compile(r"\[[A-Z_]+(?:, [^\]]+)?\]")
 
 
-def _is_replacement(text: str, produced: set[str]) -> bool:
+def _is_replacement(text: str, produced: set[str], normalized_produced: set[str] | None = None) -> bool:
     if _TAG.fullmatch(text.strip()):
         return True
     words = re.findall(r"[\wऀ-ൿ]+", text)
     if not words:
         return True
-    if compact(text) in {compact(p) for p in produced}:
+    if compact(text) in (normalized_produced if normalized_produced is not None else {compact(p) for p in produced}):
         return True
     return all(w in produced or re.fullmatch(r"[A-Z]{2,5}-[0-9A-F]{6}|X+|\*+|[A-Z]?\**", w) for w in words)
 
@@ -138,13 +138,14 @@ def verify_segments(
     try:
         found = []
         alt = _alternate()
+        normalized_produced = {compact(p) for p in produced}
         tags = {s.id: [m.span() for m in _TAG.finditer(s.text)] for s in segments}
         for f in alt.analyze_segments([Segment(s.id, s.text, None, None) for s in segments]):
             if any(a < f.end and f.start < b for a, b in tags.get(f.segment, [])):
                 continue  # inside a replacement tag such as [CLINICIAN_NAME]
             if not policy.removes(f.entity_type) or f.entity_type in (E.DATE, E.AGE, E.BED_WARD):
                 continue  # kept by policy, or quasi-identifiers already transformed
-            if _is_replacement(f.text, produced):
+            if _is_replacement(f.text, produced, normalized_produced):
                 continue
             if kept and all(w.lower() in kept for w in re.findall(r"[\w\u0900-\u0D7F]+", f.text)):
                 continue  # value the policy deliberately keeps (e.g. clinician name under Research)

@@ -314,15 +314,30 @@ class ApproveIn(BaseModel):
     note: str = Field("", max_length=500)
 
 
-@router.post("/{doc_id}/approve")
-def approve(doc_id: str, body: ApproveIn, p: Principal = Depends(need(Perm.APPROVE))):
+class ApproveCheckedIn(ApproveIn):
+    expected_version: int = Field(ge=1)
+
+
+def _approve_document(doc_id: str, body: ApproveIn, p: Principal, expected_version: int | None = None):
     with session(p.tenant_id, write_lock=True) as s:
         try:
             d = svc.get_doc(s, p, doc_id)
+            if expected_version is not None and d.current_version != expected_version:
+                raise svc.Conflict("Document version changed since the batch was selected; review it before approving.")
             a = svc.approve(s, p, d, body.note)
         except Exception as exc:
             raise _err(exc) from exc
         return {"state": d.state, "version": a.version, "sha256": a.sha256}
+
+
+@router.post("/{doc_id}/approve")
+def approve(doc_id: str, body: ApproveIn, p: Principal = Depends(need(Perm.APPROVE))):
+    return _approve_document(doc_id, body, p)
+
+
+@router.post("/{doc_id}/approve-checked")
+def approve_checked(doc_id: str, body: ApproveCheckedIn, p: Principal = Depends(need(Perm.APPROVE))):
+    return _approve_document(doc_id, body, p, body.expected_version)
 
 
 class ExportIn(BaseModel):

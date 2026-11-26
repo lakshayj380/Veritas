@@ -26,6 +26,7 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       MEDSHIELD_TEST_PG_ADMIN_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
+      MEDSHIELD_DEMO_PASSWORD: MedShield@2026
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -81,7 +82,7 @@ jobs:
       - name: Run hardened container (read-only, no capabilities)
         run: |
           docker run -d --name ms -p 8000:8000 --read-only --tmpfs /tmp --tmpfs /data:uid=10001,gid=10001,mode=0700 --cap-drop ALL \
-            --security-opt no-new-privileges -e MEDSHIELD_SEED_DEMO=1 medshield:ci
+            --security-opt no-new-privileges -e MEDSHIELD_SEED_DEMO=1 -e MEDSHIELD_DEMO_PASSWORD='MedShield@2026' medshield:ci
           for i in $(seq 1 60); do curl -fsS localhost:8000/api/health && break; sleep 2; done
       - name: Smoke test the API
         run: |
@@ -92,7 +93,7 @@ jobs:
           curl -fsS -b jar -H "x-csrf-token: $CSRF" -H 'content-type: application/json' \
             -d '{"text":"Patient Name: Ram Kumar Sharma, Mob 98765 43210","policy":"public"}' \
             localhost:8000/api/analyze | python3 -c "import json,sys; r=json.load(sys.stdin); print(r['output']); assert 'Sharma' not in r['output'] and r['verification']['outcome']=='PASSED_REQUIRED_CHECKS'"
-          curl -fsS localhost:8000/ | grep -q "MedSecure Console"
+          curl -fsS localhost:8000/ | grep -q '<title>MedSecure</title>'
       - name: Logs on failure
         if: failure()
         run: docker logs ms

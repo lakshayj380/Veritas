@@ -11,7 +11,7 @@ import { ROLE_LABEL } from "../lib/entities";
 import type { DocRow } from "../lib/types";
 import { Alert, Button, Field, Modal, inputCls } from "./ui";
 import { ThemeToggle } from "../lib/theme";
-import { UploadQueueProvider } from "./Upload";
+import { FolderAutomationProgress, UploadQueueProvider } from "./Upload";
 import { Waves } from "./Waves";
 import { Tooltip } from "./Tooltip";
 import { prefetchRoute } from "../lib/routes";
@@ -81,7 +81,7 @@ export function Layout() {
           </div>}
         </div>
       </TopBar>
-      <div className="main-content"><Outlet /></div>
+      <div className="main-content"><FolderAutomationProgress /><Outlet /></div>
     </main>
     <PasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />
   </div></UploadQueueProvider>;

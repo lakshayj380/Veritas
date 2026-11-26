@@ -405,7 +405,8 @@ def pending_count(s: Session, doc_id: str) -> int:
     return len(s.execute(select(FindingRow.id).where(FindingRow.document_id == doc_id, FindingRow.review == "pending")).all())
 
 
-def resolve_verification(tenant: str, p: Principal, doc_id: str, action: str, justification: str) -> None:
+def resolve_verification(tenant: str, p: Principal, doc_id: str, action: str, justification: str, *,
+                         expected_version: int | None = None, expected_sha256: str | None = None) -> None:
     with session(tenant, write_lock=True) as s:
         doc = get_doc(s, p, doc_id)
         require(p, Perm.REVIEW)
@@ -413,6 +414,12 @@ def resolve_verification(tenant: str, p: Principal, doc_id: str, action: str, ju
         if doc.state != "HITL_PENDING":
             raise Conflict(f"document is {doc.state}")
         ver = s.execute(select(Version).where(Version.document_id == doc_id, Version.number == doc.current_version)).scalar_one()
+        if expected_version is not None:
+            require_sensitive_content(s, p, doc)
+            if ver.number != expected_version or ver.sha256 != expected_sha256:
+                raise Conflict("Document version changed since the batch was selected; review it individually.")
+            if not (ver.report or {}).get("issues"):
+                raise Conflict("No flagged regions are available for automatic redaction; review this document individually.")
         touch(s, p, doc, "resolve")
         if action == "dismiss":
             if ver.outcome != Outcome.HITL.value:
@@ -431,6 +438,11 @@ def resolve_verification(tenant: str, p: Principal, doc_id: str, action: str, ju
     out, new_report, actions = sandbox.run(job_resolve, kind, output, report, ctx, policy, tenant_secret(tenant))
     with session(tenant, write_lock=True) as s:
         doc = get_doc(s, p, doc_id)
+        if expected_version is not None:
+            require_sensitive_content(s, p, doc)
+            current = s.execute(select(Version).where(Version.document_id == doc_id, Version.number == doc.current_version)).scalar_one()
+            if doc.state != "HITL_PENDING" or current.number != expected_version or current.sha256 != expected_sha256:
+                raise Conflict("Document changed while its flags were being processed; review it individually.")
         obj = blobs.put(s, tenant, doc_id, "candidates", out)
         s.add(Version(tenant_id=tenant, document_id=doc_id, number=number + 1, role="reviewed", parent=number,
                       object_id=obj.id, sha256=obj.sha256, outcome=new_report["outcome"], report=new_report,

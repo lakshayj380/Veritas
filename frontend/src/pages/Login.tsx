@@ -3,7 +3,7 @@ import { Building2, Eye, EyeOff, Lock } from "../components/icons";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Logo } from "../components/Layout";
-import { Waves } from "../components/Waves";
+import GlobalWaveBackground from "../landing/GlobalWaveBackground";
 import { Alert, Button, Field, Segmented, inputCls } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -52,7 +52,7 @@ export default function Login() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
-      <Waves page="login" />
+      <GlobalWaveBackground />
       <div className="absolute right-5 top-5 z-10"><ThemeToggle /></div>
       <div className="relative w-full max-w-[450px] rounded-3xl border border-line bg-surface/90 p-6 shadow-card backdrop-blur-sm sm:p-10">
           <div className="mb-8"><Logo /></div>

@@ -93,7 +93,7 @@ const runner = "import os; from pathlib import Path; import uvicorn; import meds
 
         // Use only the repository's synthetic fixture in this disposable workspace.
         await page.goto(base + "/documents");
-        await page.locator('input[type="file"]').setInputFiles(path.join(root, "samples/discharge_summary.txt"));
+        await page.locator('input[aria-label="Medical records"]').setInputFiles(path.join(root, "samples/discharge_summary.txt"));
         await page.getByRole("button", { name: "Protect 1 file" }).click();
         await page.waitForURL(/\/playground\?document=[a-f0-9]+$/, { timeout: 30000 });
         const documentId = new URL(page.url()).searchParams.get("document");

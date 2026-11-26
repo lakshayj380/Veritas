@@ -138,7 +138,7 @@ export default function Overview() {
             <Uploader compact onUploaded={load} />
           </Card>
         )}
-        <Card kicker="Activity" title="Recent records" padded={false} action={<Link to="/documents" className="text-xs font-medium text-brand-300 hover:text-brand-200">View all</Link>}>
+        <Card kicker="Activity" title="Recent records" padded={false} action={<Link to="/documents?view=all" className="text-xs font-medium text-brand-300 hover:text-brand-200">View all</Link>}>
           <ul className="divide-y divide-line">
             {docs.recent.map((d) => {
               const Icon = KIND_ICON[d.kind] ?? FileStack;

@@ -7,6 +7,7 @@ import io
 import json
 import re
 from collections import Counter
+from itertools import islice
 from typing import Any
 
 from ..core.models import EntityType as E, Segment
@@ -51,7 +52,7 @@ def profile_columns(header: list[str], rows: list[list[str]], sample: int = 50) 
     eng = _profile_engine()
     out = []
     for j, h in enumerate(header):
-        values = [r[j] for r in rows if j < len(r) and str(r[j]).strip()][:sample]
+        values = list(islice((r[j] for r in rows if j < len(r) and str(r[j]).strip()), sample))
         votes: Counter[E] = Counter()
         for v in values:
             v = str(v)

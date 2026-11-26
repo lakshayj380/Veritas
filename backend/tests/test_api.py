@@ -582,6 +582,9 @@ def test_assigned_reviewer_can_unlock_review_but_not_download_original(app):
     assert other.post("/api/auth/login", json={"email": "unassigned@review.example", "password": r.json()["temporary_password"]}).status_code == 200
     assert other.get(path).status_code == 403
     assert other.post(f"/api/reviews/{doc_id}/decisions", headers=_headers(other), json={}).status_code == 403
+    assert other.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(other), json={"expected_version": 0, "expected_finding_ids": ["not-assigned"]}).status_code == 403
+    assert other.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(other), json={"expected_version": 1, "expected_sha256": "0" * 64}).status_code == 403
+    assert other.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(other), json={"expected_version": 0, "expected_state": "QUARANTINED", "expected_updated_at": "2026-01-01T00:00:00"}).status_code == 403
     assert other.post(f"/api/reviews/{doc_id}/resolve", headers=_headers(other), json={"action": "redact"}).status_code == 403
     assert other.post(f"/api/documents/{doc_id}/reprocess", headers=_headers(other)).status_code == 403
 
@@ -594,11 +597,188 @@ def test_two_person_setting_blocks_owner_and_allows_another_officer(app):
     assert c.post("/api/workspace", headers=_headers(c), json={"dual_control": True}).status_code == 200
     assert c.get(f"/api/documents/{doc_id}").json()["can"]["approve"] is False
     assert c.post(f"/api/documents/{doc_id}/approve", headers=_headers(c), json={}).status_code == 403
+    version = c.get(f"/api/documents/{doc_id}").json()["current_version"]
+    assert c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={"expected_version": version}).status_code == 403
     r = c.post("/api/users", headers=_headers(c), json={"name": "Another Officer", "email": "approver@controls.example", "role": "privacy_officer"})
     assert r.status_code == 201
     officer = TestClient(app.app)
     assert officer.post("/api/auth/login", json={"email": "approver@controls.example", "password": r.json()["temporary_password"]}).status_code == 200
     assert officer.post(f"/api/documents/{doc_id}/approve", headers=_headers(officer), json={}).status_code == 200
+
+
+def test_checked_approval_requires_the_selected_version(app):
+    from medshield.storage.db import Document, session
+
+    c, _ = _signup(app, "batch-version@controls.example")
+    r = c.post("/api/documents", headers=_headers(c), files={"file": ("record.txt", b"No identifiers in this record.")})
+    assert r.status_code == 202
+    doc_id = r.json()["id"]
+    document = c.get(f"/api/documents/{doc_id}").json()
+    assert document["state"] == "AWAITING_APPROVAL"
+    version = document["current_version"]
+    tenant_id = c.get("/api/auth/me").json()["user"]["tenant"]
+
+    assert c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={}).status_code == 422
+    # The version changes after the caller captured its snapshot.
+    with session(tenant_id, write_lock=True) as s:
+        s.get(Document, doc_id).current_version = version + 1
+    mismatch = c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={"expected_version": version})
+    assert mismatch.status_code == 409
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] == "AWAITING_APPROVAL"
+    with session(tenant_id, write_lock=True) as s:
+        doc = s.get(Document, doc_id)
+        doc.current_version = version
+        doc.state = "REVIEW_PENDING"
+    assert c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={"expected_version": version}).status_code == 409
+    with session(tenant_id, write_lock=True) as s:
+        s.get(Document, doc_id).state = "AWAITING_APPROVAL"
+    approved = c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={"expected_version": version})
+    assert approved.status_code == 200 and approved.json()["version"] == version
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] == "APPROVED_FOR_EXPORT"
+
+
+def test_bulk_review_checks_snapshot_stepup_and_verifier_flags(app):
+    from medshield.storage.db import Document, FindingRow, session
+
+    c, _ = _signup(app, "batch-review@controls.example")
+    upload_response = c.post("/api/documents", headers=_headers(c),
+                             files={"file": ("discharge_summary.txt", (SAMPLES / "discharge_summary.txt").read_bytes())})
+    assert upload_response.status_code == 202
+    doc_id = upload_response.json()["id"]
+    doc = c.get(f"/api/documents/{doc_id}").json()
+    assert doc["state"] == "REVIEW_PENDING" and doc["pending_review"] > 0
+    tenant_id = c.get("/api/auth/me").json()["user"]["tenant"]
+    manifest = c.get("/api/reviews/confirm-all-manifest").json()
+    target = next(item for item in manifest["items"] if item["id"] == doc_id)
+    body = {"expected_version": target["version"], "expected_finding_ids": target["finding_ids"]}
+
+    assert c.post("/api/workspace", headers=_headers(c), json={"stepup_required": True}).status_code == 200
+    assert c.get("/api/reviews/confirm-all-manifest").status_code == 403
+    assert c.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(c), json=body).status_code == 403
+    assert c.post("/api/auth/step-up", headers=_headers(c), json={"password": "Strong-pass-2026"}).status_code == 200
+    assert c.get("/api/reviews/confirm-all-manifest").status_code == 200
+
+    with session(tenant_id, write_lock=True) as s:
+        s.get(FindingRow, target["finding_ids"][0]).review = "rejected"
+    assert c.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(c), json=body).status_code == 409
+    with session(tenant_id, write_lock=True) as s:
+        s.get(FindingRow, target["finding_ids"][0]).review = "pending"
+        s.get(Document, doc_id).state = "HITL_PENDING"
+    assert not c.get("/api/reviews/confirm-all-manifest").json()["items"]
+    assert c.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(c), json=body).status_code == 409
+    with session(tenant_id, write_lock=True) as s:
+        s.get(Document, doc_id).state = "REVIEW_PENDING"
+    result = c.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(c), json=body)
+    assert result.status_code == 200 and result.json()["changed"] == len(target["finding_ids"])
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] != "REVIEW_PENDING"
+    assert c.post(f"/api/reviews/{doc_id}/confirm-all-checked", headers=_headers(c), json=body).status_code == 409
+
+
+def test_bulk_flag_redaction_checks_version_before_and_after_processing(app, monkeypatch):
+    from medshield import services
+    from medshield.storage.db import Document, Version, session
+    from sqlalchemy import select
+
+    c, _ = _signup(app, "batch-flags@controls.example")
+    response = c.post("/api/documents", headers=_headers(c), files={"file": ("note.txt", b"No identifiers in this record.")})
+    doc_id = response.json()["id"]
+    tenant_id = c.get("/api/auth/me").json()["user"]["tenant"]
+    with session(tenant_id, write_lock=True) as s:
+        doc = s.get(Document, doc_id)
+        doc.state = "HITL_PENDING"
+        ver = s.execute(select(Version).where(Version.document_id == doc_id, Version.number == doc.current_version)).scalar_one()
+        ver.report = {"outcome": "HITL_REQUIRED", "checks": [], "issues": [{"check": "test", "severity": "review", "entity_type": "PATIENT_NAME", "segment": "body"}]}
+    manifest = c.get("/api/reviews/confirm-all-manifest").json()
+    target = next(item for item in manifest["flagged"] if item["id"] == doc_id)
+    body = {"expected_version": target["version"], "expected_sha256": target["sha256"]}
+    stale = dict(body, expected_sha256="0" * 64)
+    assert c.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(c), json=stale).status_code == 409
+
+    report = {"outcome": "PASSED_REQUIRED_CHECKS", "coverage": 1.0, "checks": [], "issues": []}
+    def concurrent_change(*_args):
+        with session(tenant_id, write_lock=True) as s:
+            s.get(Document, doc_id).state = "AWAITING_APPROVAL"
+        return b"protected output", report, []
+    monkeypatch.setattr(services, "job_resolve", concurrent_change)
+    assert c.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(c), json=body).status_code == 409
+    with session(tenant_id, write_lock=True) as s:
+        doc = s.get(Document, doc_id)
+        assert doc.current_version == target["version"]
+        doc.state = "HITL_PENDING"
+    monkeypatch.setattr(services, "job_resolve", lambda *_args: (b"protected output", report, []))
+    result = c.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(c), json=body)
+    assert result.status_code == 200 and result.json()["version"] == target["version"] + 1
+    assert result.json()["state"] == "AWAITING_APPROVAL"
+    assert c.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(c), json=body).status_code == 409
+
+
+@pytest.mark.parametrize(("blocked_state", "expected_state", "handler"), [
+    ("QUARANTINED", "PROCESSING", "process"),
+    ("VERIFICATION_INCOMPLETE", "PROTECTING", "protect_stage"),
+])
+def test_bulk_retry_keeps_blocked_records_checked(app, monkeypatch, blocked_state, expected_state, handler):
+    from medshield import services
+    from medshield.storage.db import Document, session
+
+    c, _ = _signup(app, f"batch-retry-{handler}@controls.example")
+    uploaded = c.post("/api/documents", headers=_headers(c), files={"file": ("note.txt", b"No identifiers in this record.")})
+    assert uploaded.status_code == 202
+    doc_id = uploaded.json()["id"]
+    tenant_id = c.get("/api/auth/me").json()["user"]["tenant"]
+    with session(tenant_id, write_lock=True) as s:
+        s.get(Document, doc_id).state = blocked_state
+    manifest = c.get("/api/reviews/confirm-all-manifest").json()
+    target = next(item for item in manifest["retries"] if item["id"] == doc_id)
+    body = {"expected_state": target["state"], "expected_version": target["version"], "expected_updated_at": target["updated_at"]}
+    stale = dict(body, expected_version=target["version"] + 1)
+    assert c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=stale).status_code == 409
+    assert c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=dict(body, expected_updated_at="2000-01-01T00:00:00")).status_code == 409
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] == blocked_state
+    assert c.post("/api/workspace", headers=_headers(c), json={"stepup_required": True}).status_code == 200
+    assert c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=body).status_code == 403
+    assert c.post("/api/auth/step-up", headers=_headers(c), json={"password": "Strong-pass-2026"}).status_code == 200
+
+    called = []
+    monkeypatch.setattr(services, handler, lambda *args: called.append(args))
+    result = c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=body)
+    assert result.status_code == 202 and result.json()["reprocessing"] is True
+    assert len(called) == 1
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] == expected_state
+    assert c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=body).status_code == 409
+
+
+@pytest.mark.parametrize("blocked_state", ["QUARANTINED", "VERIFICATION_INCOMPLETE"])
+def test_bulk_retry_reprocesses_a_synthetic_record(app, blocked_state):
+    from medshield.storage.db import Document, session
+
+    c, _ = _signup(app, f"batch-retry-workflow-{blocked_state.lower()}@controls.example")
+    uploaded = c.post("/api/documents", headers=_headers(c), files={"file": ("note.txt", b"No identifiers in this record.")})
+    assert uploaded.status_code == 202
+    doc_id = uploaded.json()["id"]
+    tenant_id = c.get("/api/auth/me").json()["user"]["tenant"]
+    with session(tenant_id, write_lock=True) as s:
+        s.get(Document, doc_id).state = blocked_state
+    target = next(item for item in c.get("/api/reviews/confirm-all-manifest").json()["retries"] if item["id"] == doc_id)
+    body = {"expected_state": target["state"], "expected_version": target["version"], "expected_updated_at": target["updated_at"]}
+    result = c.post(f"/api/reviews/{doc_id}/retry-checked", headers=_headers(c), json=body)
+    assert result.status_code == 202
+    assert c.get(f"/api/documents/{doc_id}").json()["state"] == "AWAITING_APPROVAL"
+
+
+def test_multiple_csv_records_can_be_verified_and_approved_independently(app):
+    c, _ = _signup(app, "folder-csv-workflow@controls.example")
+    ids = []
+    for name, content in (("one.csv", b"reading,unit\n37,celsius\n"), ("two.csv", b"reading,unit\n70,bpm\n")):
+        response = c.post("/api/documents", headers=_headers(c), files={"file": (name, content, "text/csv")})
+        assert response.status_code == 202
+        doc_id = response.json()["id"]
+        document = c.get(f"/api/documents/{doc_id}").json()
+        assert document["state"] == "AWAITING_APPROVAL"
+        result = c.post(f"/api/documents/{doc_id}/approve-checked", headers=_headers(c), json={"expected_version": document["current_version"]})
+        assert result.status_code == 200
+        assert c.get(f"/api/documents/{doc_id}").json()["state"] == "APPROVED_FOR_EXPORT"
+        ids.append(doc_id)
+    assert len(set(ids)) == 2
 
 
 def test_sample_reservation_cancellation_and_real_upload_preservation(app, monkeypatch):

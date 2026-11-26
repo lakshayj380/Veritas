@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Highlighter, Legend, type Mark } from "../components/Highlighter";
 import { useStepUp } from "../components/StepUp";
 import { PageView, type Box } from "../components/PageView";
+import { BulkReview } from "../components/BulkReview";
 import { Alert, Badge, Button, Card, Empty, EntityChip, Field, PageHeader, ScoreBar, Spinner, StateBadge, inputCls } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { ADDABLE_TYPES, prettyType } from "../lib/entities";
@@ -19,6 +20,9 @@ export function ReviewQueue() {
   const [attempt, setAttempt] = useState(0);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const bulkRunning = useRef(false);
+  const setBulkRunning = useCallback((working: boolean) => { bulkRunning.current = working; }, []);
+  const reloadQueue = useCallback(() => { setOffset(0); setAttempt((n) => n + 1); }, []);
   useEffect(() => { setItems(null); setHasMore(false); }, [offset]);
   useEffect(() => {
     let active = true;
@@ -37,7 +41,7 @@ export function ReviewQueue() {
         }
       } finally { inFlight = false; }
     };
-    const onVisible = () => { if (!document.hidden) void load(); };
+    const onVisible = () => { if (!document.hidden && !bulkRunning.current) void load(); };
     void load();
     const timer = window.setInterval(onVisible, 15000);
     document.addEventListener("visibilitychange", onVisible);
@@ -47,6 +51,7 @@ export function ReviewQueue() {
     <>
       <PageHeader eyebrow="Human in the loop" title="Review queue"
         description="Documents assigned to you that need a human decision: uncertain detections before protection, or verifier flags after it." />
+      <BulkReview available={items !== null && !error} onDone={reloadQueue} onWorkingChange={setBulkRunning} />
       <Card padded={false}>
         {error && <Alert>{error}{items ? " Showing the last loaded queue." : ""} <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button></Alert>}
         {!items ? !error && <Spinner /> : items.length === 0 ? (
