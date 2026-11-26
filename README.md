@@ -294,3 +294,8 @@ docker compose exec -T postgres pg_dump -U postgres -Fc medshield | age -r '<rec
 ```
 
 Protect the resulting file and recipient private key separately. A restore must target a separately provisioned empty database; decrypt and stream the archive to `pg_restore` only after verifying the destination and its access controls. The database archive does not contain the blob volume or master key.
+
+## Original project brief
+
+The [original project brief](docs/original-project-brief.md) preserves the planning documentation from the Veritas repository.
+
