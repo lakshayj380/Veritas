@@ -41,8 +41,9 @@ playwright._impl._errors.TimeoutError: Page.wait_for_url: Timeout 30000ms exceed
 waiting for navigation to "http://127.0.0.1:42847/" until "load"
 ```
 
-### B. Underlying Mechanism
-1. In `backend/medshield/security/alerts.py:25`, the sliding-window rate limiter specifies:
+### B. Underlying Mechanisms
+1. **Sliding-window signup rate limit**:
+   In `backend/medshield/security/alerts.py:25`, the sliding-window rate limiter specifies:
    ```python
    LIMITS = {
        ...
@@ -50,15 +51,23 @@ waiting for navigation to "http://127.0.0.1:42847/" until "load"
        ...
    }
    ```
-2. The end-to-end browser test runner (`frontend/tests/console_e2e.py`) executes 6 sequential journeys against a single ephemeral server:
+   The end-to-end browser test runner (`frontend/tests/console_e2e.py`) executes 6 sequential journeys against a single ephemeral server:
    - Journey 1: `desktop` flow -> signup #1
    - Journey 2: `mobile` flow -> signup #2
    - Journey 3: `upload_retry` -> signup #3
    - Journey 4: `folder_automation` -> signup #4
    - Journey 5: `expired_session` -> signup #5
    - Journey 6: `slow_workspace` -> signup #6!
-3. On the 6th signup, `alerts.rate_check(ip, "signup")` returns `False`, causing `/api/auth/signup` to respond with `429 Too Many Requests`.
-4. In the React frontend (`Login.tsx`), the signup failure halts navigation to `/` and renders the error message. Playwright's `page.wait_for_url(base + "/")` waits for 30s and throws `TimeoutError`.
+   On the 6th signup, `alerts.rate_check(ip, "signup")` returns `False`, causing `/api/auth/signup` to respond with `429 Too Many Requests`.
+   In the React frontend (`Login.tsx`), the signup failure halts navigation to `/` and renders the error message. Playwright's `page.wait_for_url(base + "/")` waits for 30s and throws `TimeoutError`.
+
+2. **HITL_PENDING Review Reprocessing Trigger**:
+   In `backend/medshield/api/routers/reviews.py:220`:
+   When human decisions are submitted on `/api/reviews/{doc_id}/decisions`, reprocessing was triggered only if:
+   ```python
+   rerun = body.complete and pending == 0 and (state == "REVIEW_PENDING" or body.additions or (state == "AWAITING_APPROVAL" and changed))
+   ```
+   When full OCR pipelines (Tesseract + Hindi OCR) flag uncertain detections, the document transitions to `HITL_PENDING` ("Needs your review"). Because `state == "REVIEW_PENDING"` checked only the literal string `"REVIEW_PENDING"`, `rerun` evaluated to `False` for `HITL_PENDING`. As a result, `protect_stage` was never enqueued in the background, leaving the document in `HITL_PENDING` and causing the browser test to time out waiting for the `Approve and release` button (which only renders on `AWAITING_APPROVAL`).
 
 ---
 
@@ -78,7 +87,15 @@ waiting for navigation to "http://127.0.0.1:42847/" until "load"
 2. **`frontend/tests/console_e2e.py`**:
    Added `"MEDSHIELD_DISABLE_RATE_LIMITS": "1"` to the environment dictionary spawned for the ephemeral local test server.
 
-### B. Sandbox Concurrency in API Tests
+### B. HITL_PENDING Reprocessing Enqueue
+In `backend/medshield/api/routers/reviews.py:220`:
+Updated the condition to include `HITL_PENDING`:
+```python
+rerun = body.complete and pending == 0 and (state in ("REVIEW_PENDING", "HITL_PENDING") or body.additions or (state == "AWAITING_APPROVAL" and changed))
+```
+This ensures that when a human reviewer completes review decisions on any document requiring human-in-the-loop inspection, `protect_stage` is automatically triggered and transitions the document to `AWAITING_APPROVAL`.
+
+### C. Sandbox Concurrency in API Tests
 1. **`backend/tests/test_api.py`** & **`backend/tests/conftest.py`**:
    Ensured `MEDSHIELD_SANDBOX="0"` is deterministically enforced during in-process API unit testing and that local closures mocked via monkeypatch bypass multiprocessing pickling serialization.
 

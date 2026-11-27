@@ -217,7 +217,7 @@ def decide(doc_id: str, body: DecisionsIn, background: BackgroundTasks, p: Princ
             raise _err(exc) from exc
         pending = svc.pending_count(s, doc_id)
         state = d.state
-    rerun = body.complete and pending == 0 and (state == "REVIEW_PENDING" or body.additions or state == "AWAITING_APPROVAL" and changed)
+    rerun = body.complete and pending == 0 and (state in ("REVIEW_PENDING", "HITL_PENDING") or body.additions or (state == "AWAITING_APPROVAL" and changed))
     if rerun:
         background.add_task(svc.protect_stage, p.tenant_id, doc_id, p.user_id)
     return {"changed": changed, "pending": pending, "reprocessing": bool(rerun)}
