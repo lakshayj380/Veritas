@@ -3,8 +3,12 @@ from functools import lru_cache
 from datetime import timedelta
 import os
 
-import firebase_admin
-from firebase_admin import auth
+try:
+    import firebase_admin
+    from firebase_admin import auth
+except ImportError:
+    firebase_admin = None
+    auth = None
 
 from ..config import settings
 

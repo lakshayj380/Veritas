@@ -1,5 +1,8 @@
 """Team provisioning tests use a mocked Firebase Admin boundary."""
 import time
+import pytest
+
+pytest.importorskip("firebase_admin")
 
 from fastapi.testclient import TestClient
 from medshield.api.app import create_app

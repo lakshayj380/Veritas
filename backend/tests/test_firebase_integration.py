@@ -1,5 +1,8 @@
 """Contract tests use a fake Admin boundary, never a fake production verifier."""
 import time
+import pytest
+
+pytest.importorskip("firebase_admin")
 
 from fastapi.testclient import TestClient
 from medshield.api.app import create_app

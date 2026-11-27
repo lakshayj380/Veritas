@@ -46,7 +46,7 @@ class Settings:
     export_link_minutes: int = field(default_factory=lambda: int(os.environ.get("MEDSHIELD_EXPORT_MINUTES", "10")))
     allow_signup: bool = field(default_factory=lambda: _bool("MEDSHIELD_ALLOW_SIGNUP", True))
     seed_demo: bool = field(default_factory=lambda: _bool("MEDSHIELD_SEED_DEMO", False))
-    demo_password: str = field(default_factory=lambda: os.environ.get("MEDSHIELD_DEMO_PASSWORD", ''))
+    demo_password: str = field(default_factory=lambda: os.environ.get("MEDSHIELD_DEMO_PASSWORD", "MedShield@2026"))
     firebase_project_id: str = field(default_factory=lambda: os.environ.get("FIREBASE_PROJECT_ID", ""))
     trocr_model_dir: str = field(default_factory=lambda: os.environ.get("MEDSHIELD_TROCR_MODEL_DIR", ""))
 
