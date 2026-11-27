@@ -700,6 +700,8 @@ def test_bulk_flag_redaction_checks_version_before_and_after_processing(app, mon
             s.get(Document, doc_id).state = "AWAITING_APPROVAL"
         return b"protected output", report, []
     monkeypatch.setattr(services, "job_resolve", concurrent_change)
+    from medshield import sandbox
+    monkeypatch.setattr(sandbox, "run", lambda fn, *args: fn(*args))
     assert c.post(f"/api/reviews/{doc_id}/redact-flags-checked", headers=_headers(c), json=body).status_code == 409
     with session(tenant_id, write_lock=True) as s:
         doc = s.get(Document, doc_id)

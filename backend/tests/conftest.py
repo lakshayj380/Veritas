@@ -9,7 +9,7 @@ import pytest
 _TMP = tempfile.mkdtemp(prefix="medshield-test-")
 os.environ.setdefault("MEDSHIELD_DATA_DIR", _TMP)
 os.environ.setdefault("MEDSHIELD_SEED_DEMO", "0")
-os.environ.setdefault("MEDSHIELD_SANDBOX", "0")
+os.environ["MEDSHIELD_SANDBOX"] = "0"
 # Never let the checkout's .env.local direct ordinary tests at a real database.
 # The explicitly opted-in Neon suite is the only exception.
 if os.environ.get("MEDSHIELD_RUN_NEON_TESTS") != "1":

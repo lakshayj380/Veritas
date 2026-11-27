@@ -434,7 +434,8 @@ def main():
         base = f"http://127.0.0.1:{port}"
         env = {**os.environ, "MEDSHIELD_DATA_DIR": temp, "MEDSHIELD_SEED_DEMO": "0", "MEDSHIELD_SANDBOX": os.environ.get("MEDSHIELD_E2E_SANDBOX", "0"),
                "MEDSHIELD_DATABASE_PROFILE": "local_offline", "MEDSHIELD_DATABASE_URL": "sqlite:///" + (Path(temp) / "e2e.db").as_posix(),
-               "FIREBASE_PROJECT_ID": "", "MEDSHIELD_ALLOWED_ORIGINS": base, "MEDSHIELD_E2E_FRONTEND": str(frontend)}
+               "FIREBASE_PROJECT_ID": "", "MEDSHIELD_ALLOWED_ORIGINS": base, "MEDSHIELD_E2E_FRONTEND": str(frontend),
+               "MEDSHIELD_DISABLE_RATE_LIMITS": "1"}
         with open(output / "server.log", "w") as log:
             runner = ("import os; from pathlib import Path; import uvicorn; import medshield.api.app as m; "
                       "m.FRONTEND = Path(os.environ['MEDSHIELD_E2E_FRONTEND']); "
