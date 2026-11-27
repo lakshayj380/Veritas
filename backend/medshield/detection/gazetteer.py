@@ -28,6 +28,7 @@ class Gazetteer:
         self.first = _load("first_names.txt")
         self.surnames = _load("surnames.txt")
         self.places = _load("places.txt", sep=r"\|")
+        self._place_patterns = [(place, re.compile(rf"\b{re.escape(place)}\b")) for place in self.places]
         self.clinical = _load("clinical_terms.txt", sep=r"[|\s]+")
         self.first_keys = {phonetic_key(w) for w in self.first}
         self.surname_keys = {phonetic_key(w) for w in self.surnames}
@@ -57,8 +58,8 @@ class Gazetteer:
     def find_place(self, text: str) -> str | None:
         low = text.lower()
         best = None
-        for p in self.places:
-            if re.search(rf"\b{re.escape(p)}\b", low):
+        for p, pattern in self._place_patterns:
+            if pattern.search(low):
                 if best is None or len(p) > len(best):
                     best = p
         return best

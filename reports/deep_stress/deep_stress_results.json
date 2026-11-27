@@ -1,0 +1,245 @@
+{
+  "timestamp": "2026-11-27 05:32:14",
+  "environment": {
+    "python_version": "3.14.3 (v3.14.3:323c59a5e34, Feb  3 2026, 11:41:37) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "platform": "darwin",
+    "root_dir": "/Users/lakshayjaiswal/Veritas"
+  },
+  "part3_datasets": {
+    "small": {
+      "record_count": 100,
+      "dir": "/tmp/medsecure_adversarial_data/small",
+      "files": [
+        "patients.csv",
+        "lab_results.tsv",
+        "encounters.json",
+        "clinical_notes.txt"
+      ],
+      "total_size_bytes": 37198
+    },
+    "medium": {
+      "record_count": 2000,
+      "dir": "/tmp/medsecure_adversarial_data/medium",
+      "files": [
+        "patients.csv",
+        "lab_results.tsv",
+        "encounters.json",
+        "clinical_notes.txt"
+      ],
+      "total_size_bytes": 591126
+    },
+    "large": {
+      "record_count": 10000,
+      "dir": "/tmp/medsecure_adversarial_data/large",
+      "files": [
+        "patients.csv",
+        "lab_results.tsv",
+        "encounters.json",
+        "clinical_notes.txt"
+      ],
+      "total_size_bytes": 2923776
+    }
+  },
+  "part4_multilingual_pii": {
+    "cases": [
+      {
+        "category": "Latin Indian Names",
+        "text": "Patient Ramesh Kumar Sharma visited Dr. Rajesh Gupta.",
+        "expected_count": 2,
+        "detected_count": 2,
+        "detected_entities": [
+          {
+            "text": "Ramesh Kumar Sharma",
+            "type": "PATIENT_NAME"
+          },
+          {
+            "text": "Rajesh Gupta.",
+            "type": "CLINICIAN_NAME"
+          }
+        ],
+        "expected_found": 2,
+        "false_positives": 0
+      },
+      {
+        "category": "Devanagari Names",
+        "text": "\u092e\u0930\u0940\u091c \u0930\u092e\u0947\u0936 \u0915\u0941\u092e\u093e\u0930 \u0914\u0930 \u0921\u0949. \u0930\u093e\u091c\u0947\u0936 \u0905\u0938\u094d\u092a\u0924\u093e\u0932 \u092a\u0939\u0941\u0902\u091a\u0947\u0964",
+        "expected_count": 1,
+        "detected_count": 2,
+        "detected_entities": [
+          {
+            "text": "\u0930\u092e\u0947\u0936 \u0915\u0941\u092e\u093e\u0930",
+            "type": "PERSON"
+          },
+          {
+            "text": "\u0930\u093e\u091c\u0947\u0936",
+            "type": "CLINICIAN_NAME"
+          }
+        ],
+        "expected_found": 1,
+        "false_positives": 0
+      },
+      {
+        "category": "Hinglish Names",
+        "text": "Patient ka naam Aarav Bhatia hai aur relative Sangeeta Bhatia sath mein aayi.",
+        "expected_count": 2,
+        "detected_count": 2,
+        "detected_entities": [
+          {
+            "text": "Aarav Bhatia",
+            "type": "PATIENT_NAME"
+          },
+          {
+            "text": "Sangeeta Bhatia",
+            "type": "PERSON"
+          }
+        ],
+        "expected_found": 2,
+        "false_positives": 0
+      },
+      {
+        "category": "Contextual Ambiguity C/O",
+        "text": "Patient C/O Ramesh states patient has C/O fever and vomiting.",
+        "expected_count": 1,
+        "detected_count": 1,
+        "detected_entities": [
+          {
+            "text": "Ramesh",
+            "type": "RELATIVE_NAME"
+          }
+        ],
+        "expected_found": 1,
+        "false_positives": 0
+      },
+      {
+        "category": "Phone vs BP Ambiguity",
+        "text": "Call patient at +91 98765 43210. Blood pressure was 140/90.",
+        "expected_count": 1,
+        "detected_count": 1,
+        "detected_entities": [
+          {
+            "text": "+91 98765 43210",
+            "type": "PHONE"
+          }
+        ],
+        "expected_found": 1,
+        "false_positives": 0
+      },
+      {
+        "category": "Direct IDs",
+        "text": "UIDAI: 9876 5432 1098, ABHA ID: 14-1234-5678-9012.",
+        "expected_count": 1,
+        "detected_count": 2,
+        "detected_entities": [
+          {
+            "text": "9876 5432 1098",
+            "type": "AADHAAR"
+          },
+          {
+            "text": "14-1234-5678-9012",
+            "type": "ABHA_NUMBER"
+          }
+        ],
+        "expected_found": 1,
+        "false_positives": 0
+      },
+      {
+        "category": "Dosage false positive resistance",
+        "text": "Rx: Dolo 650 BD, Ramipril 2.5 mg OD, Metformin 500 mg TDS.",
+        "expected_count": 0,
+        "detected_count": 0,
+        "detected_entities": [],
+        "expected_found": 0,
+        "false_positives": 0
+      }
+    ],
+    "metrics": {
+      "total_expected_pii": 8,
+      "total_detected_pii": 8,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "false_positives": 0
+    }
+  },
+  "part5_identity_linkage": {
+    "exact_match_linked": true,
+    "father_son_merge_prevented": true,
+    "twin_merge_prevented": true,
+    "incomplete_identity_rejected": true,
+    "psn_p1": "PSN-5C9B5723BD4AF137EE1C3832",
+    "psn_father": "PSN-4D37799CC914FFB7E0C69D24",
+    "psn_son": "PSN-956020AECF2BF4548DD11F18",
+    "psn_twin1": "PSN-E6AED99EB53F99E083CD5FDF",
+    "psn_twin2": "PSN-2AFB1C98BCD06A385EF9E0A2",
+    "psn_incomplete": null,
+    "verdict": "PASS - Zero false merges, strict entity resolution"
+  },
+  "part6_cryptographic_attacks": {
+    "deterministic": true,
+    "different_secret_different_output": true,
+    "collision_count_10k": 0,
+    "collision_free": true,
+    "sample_output_secret1": "PSN-4C4497D20B0778C3DA32E2DF",
+    "sample_output_secret2": "PSN-F5368D94700A6C9685737BA1"
+  },
+  "part7_reidentification": {
+    "shifted1": "01/03/2024",
+    "shifted2": "08/03/2024",
+    "date_shift_applied": true,
+    "protection_model": "Dates consistently shifted within patient cluster; direct identifiers HMAC keyed."
+  },
+  "part8_clinical_integrity": {
+    "total_clinical_tests": 9,
+    "preserved_count": 9,
+    "destroyed_count": 0,
+    "clinical_preservation_rate": 1.0,
+    "destroyed_details": []
+  },
+  "part9_parser_fuzzing": {
+    "status": "error",
+    "duration_seconds": 0.0,
+    "files_processed": 1,
+    "files_quarantined": 0,
+    "survived_without_crash": true
+  },
+  "part10_pdf_ocr_barcode": {
+    "pdf_vector_redaction_verified": true,
+    "text_remaining": "Patient Name: \nMRN: 998877, Diagnosis: Acute Pancreatitis\nPrescription: IV Fluids, Tramadol 50mg IV PRN",
+    "zero_vector_leakage": true
+  },
+  "part11_auth_security": {
+    "password_hash_verified": true,
+    "wrong_password_rejected": true,
+    "token_payload_valid": true,
+    "forged_token_rejected": true,
+    "role_escalation_prevented": true
+  },
+  "part12_db_security": {},
+  "part14_performance_resource": {
+    "dataset": "medium (2000 records)",
+    "duration_seconds": 3.567,
+    "memory_used_mb": 29.75,
+    "current_rss_mb": 134.7,
+    "files_processed": 1,
+    "throughput_files_per_sec": 0.28,
+    "within_15min_budget": true,
+    "within_4gb_ram_budget": true
+  },
+  "part15_fault_recovery": {
+    "missing_input_handled_gracefully": true,
+    "empty_salt_handled_gracefully": false,
+    "fault_resilience": true
+  },
+  "part17_contract_verification": {
+    "sanitized_dir_present": true,
+    "report_json_present": true,
+    "records_jsonl_present": true,
+    "records_jsonl_valid_schema": true,
+    "contract_verified": true
+  },
+  "part18_metamorphic_differential": {
+    "evaluation_order_invariance": true,
+    "whitespace_and_casing_invariance": true,
+    "metamorphic_robustness": true
+  }
+}

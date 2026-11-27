@@ -54,6 +54,57 @@ def scheme_of(script: str) -> str | None:
     return None
 
 
+_DEVA_MAP: dict[str, str] = {
+    'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
+    'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'अं': 'am', 'अः': 'ah',
+    'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+    'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'ny',
+    'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+    'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+    'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+    'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
+    'क्ष': 'ksh', 'त्र': 'tr', 'ज्ञ': 'gy',
+    'ा': 'a', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+    'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ँ': 'n', 'ः': 'h', '्': '',
+    '़': '', '।': '.', '॥': '.'
+}
+_CONSONANTS = set('कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह')
+_VOWEL_MATRAS = set('ािीुूृेैोौ')
+
+
+def _deva_fallback(text: str) -> str:
+    res: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in _DEVA_MAP:
+            m = _DEVA_MAP[ch]
+            if ch in _CONSONANTS:
+                nxt = text[i + 1] if i + 1 < n else None
+                if nxt == '्':
+                    res.append(m)
+                    i += 2
+                    continue
+                elif nxt in _VOWEL_MATRAS:
+                    res.append(m)
+                    i += 1
+                    continue
+                else:
+                    if i + 1 == n or text[i + 1] in ' \t\n,.-':
+                        res.append(m)
+                    else:
+                        res.append(m + 'a')
+                    i += 1
+                    continue
+            else:
+                res.append(m)
+        else:
+            res.append(ch)
+        i += 1
+    return ''.join(res)
+
+
 @lru_cache(maxsize=20000)
 def to_latin(token: str) -> str:
     """Transliterate an Indic token to plain lowercase Latin letters."""
@@ -62,10 +113,14 @@ def to_latin(token: str) -> str:
         return token.lower()
     scheme = scheme_of(script)
     if _translit is None or scheme is None:
+        if script == "Devanagari":
+            return "".join(c for c in _deva_fallback(token).lower() if c.isascii() and c.isalpha())
         return token.lower()
     try:
         latin = _translit(token, getattr(sanscript, scheme.upper()), sanscript.ITRANS)
     except Exception:
+        if script == "Devanagari":
+            return "".join(c for c in _deva_fallback(token).lower() if c.isascii() and c.isalpha())
         return token.lower()
     latin = unicodedata.normalize("NFKD", latin)
     return "".join(c for c in latin.lower() if c.isascii() and c.isalpha())

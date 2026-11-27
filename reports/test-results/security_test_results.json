@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-25T06:48:15Z",
+  "timestamp": "2026-11-26T23:56:22Z",
   "summary": {
     "total": 67,
     "passed": 62,
@@ -14,7 +14,7 @@
       "name": "test_s01_session_replay_after_logout",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 38.19,
+      "duration_ms": 33.28,
       "longrepr": null
     },
     {
@@ -22,7 +22,7 @@
       "name": "test_s02_unauthenticated_protected_api_access",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 7.13,
+      "duration_ms": 6.52,
       "longrepr": null
     },
     {
@@ -30,7 +30,7 @@
       "name": "test_s03_csrf_protection",
       "category": "CSRF",
       "status": "PASS",
-      "duration_ms": 28.74,
+      "duration_ms": 28.55,
       "longrepr": null
     },
     {
@@ -38,7 +38,7 @@
       "name": "test_s04_aes_gcm_ciphertext_tampering",
       "category": "Cryptography",
       "status": "PASS",
-      "duration_ms": 0.31,
+      "duration_ms": 0.33,
       "longrepr": null
     },
     {
@@ -54,7 +54,7 @@
       "name": "test_s06_wrong_object_encryption_context",
       "category": "Cryptography",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.06,
       "longrepr": null
     },
     {
@@ -62,7 +62,7 @@
       "name": "test_s07_failed_required_check_rejects",
       "category": "Verification",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 0.04,
       "longrepr": null
     },
     {
@@ -70,7 +70,7 @@
       "name": "test_s08_long_message_pii_logging_bypass",
       "category": "Logging",
       "status": "PASS",
-      "duration_ms": 8.18,
+      "duration_ms": 8.8,
       "longrepr": null
     },
     {
@@ -78,7 +78,7 @@
       "name": "test_s09_parser_worker_environment_and_network_isolation",
       "category": "Sandboxing",
       "status": "PASS",
-      "duration_ms": 729.85,
+      "duration_ms": 487.16,
       "longrepr": null
     },
     {
@@ -86,7 +86,7 @@
       "name": "test_s10_postgresql_rls_or_tenant_isolation",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 38.51,
+      "duration_ms": 34.15,
       "longrepr": null
     },
     {
@@ -94,7 +94,7 @@
       "name": "test_s11_frontend_xss_sanitization",
       "category": "Frontend Injection",
       "status": "PASS",
-      "duration_ms": 6.04,
+      "duration_ms": 5.83,
       "longrepr": null
     },
     {
@@ -102,7 +102,7 @@
       "name": "test_s12_pdf_pii_recovery",
       "category": "Privacy",
       "status": "PASS",
-      "duration_ms": 708.48,
+      "duration_ms": 117.48,
       "longrepr": null
     },
     {
@@ -110,7 +110,7 @@
       "name": "test_s13_unauthorized_and_stale_export_access",
       "category": "Export Integrity",
       "status": "PASS",
-      "duration_ms": 1.43,
+      "duration_ms": 1.07,
       "longrepr": null
     },
     {
@@ -118,7 +118,7 @@
       "name": "test_s14_audit_tampering_honeytokens_crypto_shredding",
       "category": "Intrusion Detection",
       "status": "PASS",
-      "duration_ms": 3.47,
+      "duration_ms": 1.25,
       "longrepr": null
     },
     {
@@ -126,7 +126,7 @@
       "name": "test_s15_persistent_logging_leakage",
       "category": "Logging",
       "status": "PASS",
-      "duration_ms": 0.14,
+      "duration_ms": 0.11,
       "longrepr": null
     },
     {
@@ -134,7 +134,7 @@
       "name": "test_auth_01_unauthenticated_api_access",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 11.53,
+      "duration_ms": 3.28,
       "longrepr": null
     },
     {
@@ -142,7 +142,7 @@
       "name": "test_auth_02_session_replay_after_logout",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 58.17,
+      "duration_ms": 28.45,
       "longrepr": null
     },
     {
@@ -150,7 +150,7 @@
       "name": "test_auth_03_password_change_token_revocation",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 54.69,
+      "duration_ms": 28.55,
       "longrepr": null
     },
     {
@@ -158,7 +158,7 @@
       "name": "test_auth_04_forged_jwt_signature",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 68.22,
+      "duration_ms": 27.84,
       "longrepr": null
     },
     {
@@ -166,7 +166,7 @@
       "name": "test_auth_05_expired_jwt_rejection",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 14.53,
+      "duration_ms": 6.09,
       "longrepr": null
     },
     {
@@ -174,7 +174,7 @@
       "name": "test_auth_06_concurrent_session_isolation",
       "category": "Authentication",
       "status": "PASS",
-      "duration_ms": 92.43,
+      "duration_ms": 53.59,
       "longrepr": null
     },
     {
@@ -182,7 +182,7 @@
       "name": "test_rbac_01_admin_original_access_denied",
       "category": "Authorization",
       "status": "PASS",
-      "duration_ms": 42.68,
+      "duration_ms": 28.49,
       "longrepr": null
     },
     {
@@ -190,7 +190,7 @@
       "name": "test_rbac_02_clinician_approval_privilege_escalation_denied",
       "category": "Authorization",
       "status": "PASS",
-      "duration_ms": 48.1,
+      "duration_ms": 27.98,
       "longrepr": null
     },
     {
@@ -198,7 +198,7 @@
       "name": "test_rbac_03_stepup_authentication_required",
       "category": "Authorization",
       "status": "PASS",
-      "duration_ms": 0.09,
+      "duration_ms": 0.04,
       "longrepr": null
     },
     {
@@ -206,7 +206,7 @@
       "name": "test_rbac_04_reviewer_deletion_denied",
       "category": "Authorization",
       "status": "PASS",
-      "duration_ms": 51.56,
+      "duration_ms": 28.17,
       "longrepr": null
     },
     {
@@ -214,7 +214,7 @@
       "name": "test_idor_01_cross_tenant_document_access_denied",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 52.58,
+      "duration_ms": 28.56,
       "longrepr": null
     },
     {
@@ -222,7 +222,7 @@
       "name": "test_idor_02_cross_tenant_findings_denied",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 45.04,
+      "duration_ms": 28.27,
       "longrepr": null
     },
     {
@@ -230,7 +230,7 @@
       "name": "test_idor_03_cross_tenant_export_download_denied",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 40.41,
+      "duration_ms": 29.16,
       "longrepr": null
     },
     {
@@ -238,7 +238,7 @@
       "name": "test_idor_04_cross_tenant_document_delete_denied",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 35.73,
+      "duration_ms": 27.8,
       "longrepr": null
     },
     {
@@ -246,7 +246,7 @@
       "name": "test_idor_05_cross_tenant_document_approve_denied",
       "category": "Tenant Isolation",
       "status": "PASS",
-      "duration_ms": 35.09,
+      "duration_ms": 28.09,
       "longrepr": null
     },
     {
@@ -254,7 +254,7 @@
       "name": "test_csrf_01_missing_csrf_header_rejected",
       "category": "CSRF",
       "status": "PASS",
-      "duration_ms": 30.01,
+      "duration_ms": 24.45,
       "longrepr": null
     },
     {
@@ -262,7 +262,7 @@
       "name": "test_csrf_02_invalid_csrf_header_rejected",
       "category": "CSRF",
       "status": "PASS",
-      "duration_ms": 29.6,
+      "duration_ms": 24.35,
       "longrepr": null
     },
     {
@@ -270,7 +270,7 @@
       "name": "test_cors_01_untrusted_origin_rejected",
       "category": "CORS",
       "status": "PASS",
-      "duration_ms": 1.64,
+      "duration_ms": 1.33,
       "longrepr": null
     },
     {
@@ -278,7 +278,7 @@
       "name": "test_api_01_sqli_protection",
       "category": "API Security",
       "status": "PASS",
-      "duration_ms": 33.23,
+      "duration_ms": 28.27,
       "longrepr": null
     },
     {
@@ -286,7 +286,7 @@
       "name": "test_api_02_path_traversal_protection",
       "category": "API Security",
       "status": "PASS",
-      "duration_ms": 35.27,
+      "duration_ms": 31.67,
       "longrepr": null
     },
     {
@@ -302,7 +302,7 @@
       "name": "test_crypto_02_cross_tenant_aad_swapping",
       "category": "Cryptography",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.06,
       "longrepr": null
     },
     {
@@ -310,7 +310,7 @@
       "name": "test_crypto_03_crypto_shredding_unrecoverable",
       "category": "Cryptography",
       "status": "PASS",
-      "duration_ms": 7.48,
+      "duration_ms": 7.6,
       "longrepr": null
     },
     {
@@ -318,7 +318,7 @@
       "name": "test_crypto_04_wrong_key_version_unwrap",
       "category": "Cryptography",
       "status": "PASS",
-      "duration_ms": 0.08,
+      "duration_ms": 0.07,
       "longrepr": null
     },
     {
@@ -334,7 +334,7 @@
       "name": "test_audit_01_hash_chain_tamper_detection",
       "category": "Intrusion Detection",
       "status": "PASS",
-      "duration_ms": 0.7,
+      "duration_ms": 0.55,
       "longrepr": null
     },
     {
@@ -342,7 +342,7 @@
       "name": "test_honey_01_honeytoken_alert_generation",
       "category": "Intrusion Detection",
       "status": "PASS",
-      "duration_ms": 0.42,
+      "duration_ms": 0.43,
       "longrepr": null
     },
     {
@@ -350,7 +350,7 @@
       "name": "test_upl_01_malformed_pdf_handled_safely",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 0.15,
+      "duration_ms": 0.19,
       "longrepr": null
     },
     {
@@ -358,7 +358,7 @@
       "name": "test_upl_02_truncated_pdf_handled_safely",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 191.85,
+      "duration_ms": 420.84,
       "longrepr": null
     },
     {
@@ -366,7 +366,7 @@
       "name": "test_upl_03_hidden_text_layer_detected",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 47.13,
+      "duration_ms": 39.76,
       "longrepr": null
     },
     {
@@ -374,7 +374,7 @@
       "name": "test_upl_04_white_on_white_text_detected",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 48.09,
+      "duration_ms": 37.18,
       "longrepr": null
     },
     {
@@ -382,7 +382,7 @@
       "name": "test_upl_05_pdf_metadata_pii_sanitized",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 160.12,
+      "duration_ms": 133.8,
       "longrepr": null
     },
     {
@@ -390,7 +390,7 @@
       "name": "test_upl_06_embedded_attachment_pii_sanitized",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 2.01,
+      "duration_ms": 1.84,
       "longrepr": null
     },
     {
@@ -398,7 +398,7 @@
       "name": "test_upl_07_filename_path_traversal_neutralized",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 4.88,
+      "duration_ms": 4.57,
       "longrepr": null
     },
     {
@@ -406,7 +406,7 @@
       "name": "test_upl_08_csv_formula_injection_neutralized",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 1.9,
+      "duration_ms": 1.2,
       "longrepr": null
     },
     {
@@ -414,7 +414,7 @@
       "name": "test_upl_09_oversized_file_rejected",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 93.05,
+      "duration_ms": 74.36,
       "longrepr": null
     },
     {
@@ -422,7 +422,7 @@
       "name": "test_upl_10_pdf_script_marker_stripped",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 49.97,
+      "duration_ms": 40.75,
       "longrepr": null
     },
     {
@@ -430,7 +430,7 @@
       "name": "test_upl_11_devanagari_unicode_pdf_processed",
       "category": "File Ingestion",
       "status": "PASS",
-      "duration_ms": 47.3,
+      "duration_ms": 38.61,
       "longrepr": null
     },
     {
@@ -438,7 +438,7 @@
       "name": "test_leak_01_canary_purged_from_protected_pdf",
       "category": "Data Leakage",
       "status": "PASS",
-      "duration_ms": 52.6,
+      "duration_ms": 42.51,
       "longrepr": null
     },
     {
@@ -446,7 +446,7 @@
       "name": "test_leak_02_canary_purged_from_recipient_export",
       "category": "Data Leakage",
       "status": "PASS",
-      "duration_ms": 52.96,
+      "duration_ms": 41.86,
       "longrepr": null
     },
     {
@@ -454,7 +454,7 @@
       "name": "test_leak_03_canary_absent_from_database_metadata",
       "category": "Data Leakage",
       "status": "PASS",
-      "duration_ms": 4.21,
+      "duration_ms": 3.99,
       "longrepr": null
     },
     {
@@ -510,7 +510,7 @@
       "name": "test_stress_01_concurrency_1",
       "category": "Stress & Concurrency",
       "status": "SKIPPED",
-      "duration_ms": 0.05,
+      "duration_ms": 0.07,
       "longrepr": null
     },
     {

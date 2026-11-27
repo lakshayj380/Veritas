@@ -103,14 +103,14 @@ def full_flow(browser, base, output, label, viewport):
     page.goto(base + "/security")
     for tab, content in [("Alerts", "Security alerts"), ("Audit trail", "Events"),
                          ("Breach drill", "Simulate a stolen database and disk"),
-                         ("Leak tracing", "Who leaked this file?"),
+                         ("Leak tracing", "Trace a protected export"),
                          ("Access model", "Role-based access with separation of duties")]:
         page.get_by_role("button", name=tab, exact=True).click()
         expect(page.get_by_role("heading", name=re.compile(re.escape(content))).first).to_be_visible(timeout=15000)
     page.goto(base + "/")
     expect(page.get_by_role("heading", name="Let's protect your first record, Kavya.")).to_be_visible()
     page.screenshot(path=str(output / f"{label}-welcome.png"), full_page=True, animations="disabled")
-    page.locator("input[type=file]").set_input_files(str(ROOT / "samples/discharge_summary.txt"))
+    page.locator('input[aria-label="Medical records"]').set_input_files(str(ROOT / "samples/discharge_summary.txt"))
     page.get_by_role("button", name="Protect 1 file", exact=True).click()
     page.wait_for_url(re.compile(r"/playground\?document=[a-f0-9]+$"))
     doc_id = parse_qs(urlparse(page.url).query)["document"][0]
@@ -122,7 +122,6 @@ def full_flow(browser, base, output, label, viewport):
     page.reload()
     expect(page.get_by_role("heading", name="Select a document")).to_be_visible()
     assert [record["id"] for record in page.request.get(base + "/api/documents").json()] == [doc_id]
-    page.get_by_role("button", name="New file").click()
     expect(page.get_by_role("heading", name="Upload a record")).to_be_visible()
     page.goto(analysis_url)
     expect(page.get_by_role("button", name="New file")).to_be_visible()
@@ -261,6 +260,27 @@ def full_flow(browser, base, output, label, viewport):
     context.close()
 
 
+def folder_automation(browser, base):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    context.route("https://identitytoolkit.googleapis.com/**", lambda route: route.abort())
+    context.route("https://securetoken.googleapis.com/**", lambda route: route.abort())
+    page = context.new_page()
+    signup(page, base, "folder")
+    with tempfile.TemporaryDirectory(prefix="medshield-folder-fixture-") as temp:
+        folder = Path(temp) / "datasets"
+        (folder / "nested").mkdir(parents=True)
+        (folder / "one.csv").write_text("reading,unit\n37,celsius\n", encoding="utf-8")
+        (folder / "nested" / "two.csv").write_text("reading,unit\n70,bpm\n", encoding="utf-8")
+        page.locator('input[aria-label="Choose a folder of medical records"]').set_input_files(str(folder))
+        expect(page.get_by_role("checkbox", name=re.compile("Automatically review and approve folder files"))).to_be_checked()
+        page.get_by_role("button", name="Protect 2 files", exact=True).click()
+        expect(page.get_by_text("2 of 2 finished · 2 approved · 0 need attention", exact=True)).to_be_visible(timeout=60000)
+        records = page.request.get(base + "/api/documents").json()
+        assert len(records) == 2 and all(record["state"] == "APPROVED_FOR_EXPORT" for record in records)
+    context.close()
+    print("PASS folder automation: nested CSV files are verified and approved independently")
+
+
 def upload_retry(browser, base):
     context = browser.new_context(viewport={"width": 390, "height": 844})
     context.route("https://identitytoolkit.googleapis.com/**", lambda route: route.abort())
@@ -281,7 +301,7 @@ def upload_retry(browser, base):
             route.continue_()
 
     page.route("**/api/documents", once)
-    page.locator("input[type=file]").set_input_files([
+    page.locator('input[aria-label="Medical records"]').set_input_files([
         {"name": "one.txt", "mimeType": "text/plain", "buffer": b"Patient Name: Kiran Rao"},
         {"name": "two.txt", "mimeType": "text/plain", "buffer": b"No identifiers here."},
     ])
@@ -385,7 +405,7 @@ def trocr_image_flow(browser, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     signup(page, base, "trocr")
-    page.locator("input[type=file]").set_input_files(str(ROOT / "samples/handwritten_form.png"))
+    page.locator('input[aria-label="Medical records"]').set_input_files(str(ROOT / "samples/handwritten_form.png"))
     page.get_by_role("button", name="Protect 1 file", exact=True).click()
     page.wait_for_url(re.compile(r"/playground\?document=[a-f0-9]+$"), timeout=30000)
     document_id = parse_qs(urlparse(page.url).query)["document"][0]
@@ -444,12 +464,15 @@ def main():
                             trocr_image_flow(browser, base)
                         elif focus == "session":
                             expired_session(browser, base)
+                        elif focus == "folder":
+                            folder_automation(browser, base)
                         elif focus != "fast_checks":
                             full_flow(browser, base, output, "desktop", {"width": 1440, "height": 900})
                             full_flow(browser, base, output, "mobile", {"width": 390, "height": 844})
                             upload_retry(browser, base)
+                            folder_automation(browser, base)
                             expired_session(browser, base)
-                        if focus not in ("session", "trocr_image"):
+                        if focus not in ("session", "trocr_image", "folder"):
                             slow_workspace(browser, base)
                             deduplicated_alerts(browser, base)
                             navigation_samples(browser, base)

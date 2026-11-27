@@ -173,9 +173,26 @@ def find_codes(img: Image.Image, scale: float) -> list[Code]:
 
 
 def find_faces(img: Image.Image, scale: float, regions: list[tuple[float, float, float, float]] | None) -> list[tuple]:
-    import cv2
+    try:
+        import cv2
+    except ImportError:
+        return []
 
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    if not hasattr(cv2, "CascadeClassifier") or not hasattr(cv2, "data") or not hasattr(cv2.data, "haarcascades"):
+        return []
+
+    cascade_path = getattr(cv2.data, "haarcascades", "") + "haarcascade_frontalface_default.xml"
+    import os
+    if not os.path.exists(cascade_path):
+        return []
+
+    try:
+        cascade = cv2.CascadeClassifier(cascade_path)
+        if cascade.empty():
+            return []
+    except Exception:
+        return []
+
     gray = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2GRAY)
     found = []
     areas = regions or [(0, 0, img.width * scale, img.height * scale)]

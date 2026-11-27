@@ -16,10 +16,10 @@ function csrf(): string {
   return m ? decodeURIComponent(m[1]) : "";
 }
 
-async function request<T>(method: string, url: string, body?: unknown, form?: FormData): Promise<T> {
+async function request<T>(method: string, url: string, body?: unknown, form?: FormData, timeoutMs = 30000): Promise<T> {
   const controller = new AbortController();
   const generation = requestGeneration;
-  const timeout = setTimeout(() => controller.abort(), 30000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["x-csrf-token"] = csrf();
@@ -94,7 +94,7 @@ export const api = {
     );
     return result;
   },
-  post: <T,>(url: string, body?: unknown) => { clearPendingGets(); return request<T>("POST", url, body ?? {}); },
+  post: <T,>(url: string, body?: unknown, options?: { timeoutMs?: number }) => { clearPendingGets(); return request<T>("POST", url, body ?? {}, undefined, options?.timeoutMs); },
   upload: <T,>(url: string, form: FormData) => { clearPendingGets(); return request<T>("POST", url, undefined, form); },
 };
 

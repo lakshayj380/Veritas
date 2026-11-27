@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from rapidfuzz.distance import OSA
+from ..core.similarity import OSA
 
 from ..core.models import EntityType as E
 from ..core.scripts import is_indic, phonetic_key, to_latin

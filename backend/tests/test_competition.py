@@ -66,8 +66,12 @@ def test_json_locations_structure_and_unsafe_surfaces():
     assert locations == ["/visits/0", "/visits/1"]
     assert _same_json_structure(data, {"visits": [{"diagnosis": "changed"}, {"diagnosis": "changed"}]})
     assert not _same_json_structure(data, {"visits": [{"diagnosis": 1}, {"diagnosis": "changed"}]})
-    for unsafe in ('{"resourceType":"Bundle","entry":[]}', '{"patient":{"id":"example"}}', '{"amount":NaN}',
-                   '{"attachment":"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo="}'):
+    fhir_data, fhir_locs = _json_locations('{"resourceType":"Bundle","entry":[{"resource":{"resourceType":"Patient","id":"P1"}}]}', engine)
+    assert fhir_locs == ["/entry/0"]
+    pat_data, pat_locs = _json_locations('{"patient":{"id":"example"}}', engine)
+    assert pat_locs == ["doc"]
+    for unsafe in ('{"amount":NaN}', '{"attachment":"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo="}',
+                   '{"9876543210": "leak"}'):
         with pytest.raises(ValueError):
             _json_locations(unsafe, engine)
 

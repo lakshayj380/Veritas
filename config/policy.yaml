@@ -1,0 +1,6 @@
+# MedSecure Purpose-Bound Privacy Policy
+# Defines default de-identification transformation rules and risk thresholds.
+age_band_years: 5          # Ages become 5-year brackets (e.g., 50-54) containing true age
+date_shift_max_days: 180   # Every date of a patient moves by the same secret-derived offset
+min_group_size: 5          # Quasi-identifier suppression threshold for k-anonymity (k >= 2)
+hash_chain_salt_bytes: 32  # Salt entropy for audit log chain integrity

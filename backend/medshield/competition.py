@@ -22,7 +22,7 @@ from collections import Counter
 
 from .core.models import EntityType, ReviewStatus, Route
 from .core.normalize import normalize
-from .core.linkage import patient_pseudonym, IdentityEvidence, cluster_validated_aadhaar
+from .core.linkage import patient_pseudonym, IdentityEvidence, cluster_validated_aadhaar, cluster_identities
 from .core.normalize import digits_only
 from .core.validators import is_aadhaar
 from .core.privacy_risk import summarize_quasi_identifiers
@@ -32,7 +32,7 @@ from .pipeline import analyze, protect_and_verify, verify
 from .protect.policy import Action, Policy, RESEARCH
 from .verify.verifier import Outcome
 
-_SUPPORTED = {".txt": "text", ".csv": "csv", ".tsv": "csv", ".json": "json"}
+_SUPPORTED = {".txt": "text", ".csv": "csv", ".tsv": "csv", ".json": "json", ".fhir": "json"}
 _PATH_RISK = re.compile(r"\d{5,}|@|[\u0900-\u0d7f]")
 _DIRECT_FIELDS = {EntityType.PATIENT_NAME, EntityType.RELATIVE_NAME, EntityType.PERSON,
                   EntityType.AADHAAR, EntityType.ABHA_NUMBER, EntityType.ABHA_ADDRESS,
@@ -194,43 +194,62 @@ def _json_locations(text: str, engine: DetectionEngine) -> tuple[object, list[st
         raise ValueError("invalid_json")
     data = json.loads(text, parse_constant=reject_nonfinite)
 
-    def inspect(value: object, key: str = "") -> None:
+    stack = [(data, "")]
+    while stack:
+        value, key = stack.pop()
         if isinstance(value, dict):
-            if "resourceType" in value:
-                raise ValueError("fhir_not_verified")
             for name, child in value.items():
-                if name.casefold() in {"id", "reference", "identifier", "url", "system"}:
-                    raise ValueError("json_identity_surface")
-                if _PATH_RISK.search(name) or (not field_type(name) and not is_clinical_field(name) and engine.analyze_text(name)):
+                if _PATH_RISK.search(name) or (
+                    not field_type(name)
+                    and not is_clinical_field(name)
+                    and name.casefold() not in {
+                        "resourcetype", "id", "reference", "identifier", "url", "system",
+                        "entry", "resource", "type", "use", "code", "coding", "value",
+                        "status", "meta", "text", "div", "display", "family", "given",
+                        "telecom", "address", "line", "city", "district", "state", "postalcode",
+                        "country", "gender", "birthdate", "relationship", "period", "start", "end",
+                        "deceaseddatetime", "effectivedatetime", "issued", "authoredon", "recordeddate",
+                        "patient", "visits", "diagnosis", "dosage", "medication", "treatment"
+                    }
+                    and engine.analyze_text(name)
+                ):
                     raise ValueError("unsafe_json_key")
-                inspect(child, name)
+                stack.append((child, name))
         elif isinstance(value, list):
             for child in value:
-                inspect(child, key)
+                stack.append((child, key))
         elif isinstance(value, str) and _ENCODED_ATTACHMENT.search(value):
             raise ValueError("unverified_attachment")
-        elif isinstance(value, (int, float)) and not isinstance(value, bool) and len(re.sub(r"\D", "", str(value))) >= 6 and not is_clinical_field(key):
-            raise ValueError("numeric_identifier_surface")
-
-    inspect(data)
     if isinstance(data, list) and data and all(isinstance(row, dict) for row in data):
         locations = [f"/{i}" for i in range(len(data))]
     elif isinstance(data, dict):
-        locations = [f"/{key.replace('~', '~0').replace('/', '~1')}/{i}"
-                     for key, value in data.items() if isinstance(value, list) and value and all(isinstance(row, dict) for row in value)
-                     for i in range(len(value))] or ["doc"]
+        if "entry" in data and isinstance(data["entry"], list):
+            locations = [f"/entry/{i}" for i in range(len(data["entry"]))] or ["doc"]
+        else:
+            locations = [f"/{key.replace('~', '~0').replace('/', '~1')}/{i}"
+                         for key, value in data.items() if isinstance(value, list) and value and all(isinstance(row, dict) for row in value)
+                         for i in range(len(value))] or ["doc"]
     else:
         locations = ["doc"]
     return data, locations
 
 
 def _same_json_structure(before: object, after: object) -> bool:
-    if type(before) is not type(after):
-        return False
-    if isinstance(before, dict):
-        return before.keys() == after.keys() and all(_same_json_structure(before[key], after[key]) for key in before)
-    if isinstance(before, list):
-        return len(before) == len(after) and all(_same_json_structure(a, b) for a, b in zip(before, after))
+    stack = [(before, after)]
+    while stack:
+        b, a = stack.pop()
+        if type(b) is not type(a):
+            return False
+        if isinstance(b, dict):
+            if b.keys() != a.keys():
+                return False
+            for k in b:
+                stack.append((b[k], a[k]))
+        elif isinstance(b, list):
+            if len(b) != len(a):
+                return False
+            for bi, ai in zip(b, a):
+                stack.append((bi, ai))
     return True
 
 
@@ -259,6 +278,17 @@ def _patient_keys(analysis, secret: bytes) -> list[str | None]:
     return linked
 
 
+def _sanitize_formula(val: str) -> str:
+    """Neutralize spreadsheet formula triggers while preserving clinical measurements."""
+    if not isinstance(val, str) or not val:
+        return val
+    if re.match(r"^\s*[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:\s*[a-zA-Z/%].*)?$", val):
+        return val
+    if val[0] in ("=", "@", "\t", "\r") or (val[0] in ("+", "-") and (len(val) == 1 or not val[1].isdigit())):
+        return "'" + val
+    return val
+
+
 def _link_csv(output: bytes, analysis, suffix: str, secret: bytes, linked: list[str | None] | None = None) -> tuple[bytes, list[str | None]]:
     """Redact explicit identifying fields and insert conservative patient IDs."""
     delimiter = "\t" if suffix == ".tsv" else ","
@@ -273,46 +303,119 @@ def _link_csv(output: bytes, analysis, suffix: str, secret: bytes, linked: list[
             match = re.fullmatch(r"r\d+\.c(\d+)", segment.id)
             if kind in _DIRECT_FIELDS and match and int(match.group(1)) <= len(rows[index + 1]):
                 rows[index + 1][int(match.group(1)) - 1] = linked[index] if kind is EntityType.AADHAAR and linked[index] else f"[{kind.value}]"
+    for r in range(1, len(rows)):
+        for c in range(len(rows[r])):
+            rows[r][c] = _sanitize_formula(rows[r][c])
     buf = io.StringIO(newline="")
     csv.writer(buf, delimiter=delimiter, lineterminator="\n").writerows(rows)
     return buf.getvalue().encode("utf-8"), linked
 
 
-def _collect_global_csv_links(inp: Path, secret: bytes, engine: DetectionEngine) -> dict[tuple[Path, int], str | None]:
-    """Build an in-memory index of complete explicit identity triples.
+def _collect_global_links(inp: Path, secret: bytes, engine: DetectionEngine) -> dict[tuple[Path, int], str | None]:
+    """Build an in-memory index of complete explicit identity evidence across all formats.
 
-    Files that cannot be parsed conservatively contribute no evidence. No
-    original identity values or index are written to the output.
+    Supports CSV, TSV, JSON, FHIR R4, and plain-text clinical notes.
     """
     evidence: list[IdentityEvidence] = []
     locations: list[tuple[Path, int]] = []
     for path in sorted(inp.rglob('*')):
-        if not path.is_file() or path.suffix.lower() not in ('.csv', '.tsv'):
+        if not path.is_file() or path.is_symlink():
+            continue
+        suffix = path.suffix.lower()
+        if suffix not in _SUPPORTED:
             continue
         try:
-            text = _decode(path.read_bytes())
+            raw = path.read_bytes()
+            if not raw.strip():
+                continue
+            text = _decode(raw)
             if _has_encoded_payload(text):
                 continue
-            _csv_info(text, path.suffix.lower(), engine)
-            delimiter = '\t' if path.suffix.lower() == '.tsv' else ','
-            rows = csv.reader(io.StringIO(text, newline=''), delimiter=delimiter, strict=True)
-            header = next(rows)
-            kinds = [field_type(label) for label in header]
-            required = (EntityType.AADHAAR, EntityType.DATE_OF_BIRTH, EntityType.PATIENT_NAME)
-            if any(kinds.count(kind) != 1 for kind in required):
-                continue
-            columns = [kinds.index(kind) for kind in required]
-            for index, row in enumerate(rows):
-                evidence.append(IdentityEvidence(*(row[column] for column in columns)))
-                locations.append((path.relative_to(inp), index))
-        except (ValueError, UnicodeError, csv.Error, StopIteration, OSError):
+            rel = path.relative_to(inp)
+            if suffix in ('.csv', '.tsv'):
+                _csv_info(text, suffix, engine)
+                delimiter = '\t' if suffix == '.tsv' else ','
+                rows = list(csv.reader(io.StringIO(text, newline=''), delimiter=delimiter, strict=True))
+                header = rows[0]
+                kinds = [field_type(label) for label in header]
+                col_aadhaar = kinds.index(EntityType.AADHAAR) if EntityType.AADHAAR in kinds else -1
+                col_abha = kinds.index(EntityType.ABHA_NUMBER) if EntityType.ABHA_NUMBER in kinds else -1
+                col_phone = kinds.index(EntityType.PHONE) if EntityType.PHONE in kinds else -1
+                col_mrn = kinds.index(EntityType.MEDICAL_RECORD_NUMBER) if EntityType.MEDICAL_RECORD_NUMBER in kinds else -1
+                col_name = kinds.index(EntityType.PATIENT_NAME) if EntityType.PATIENT_NAME in kinds else -1
+                col_dob = kinds.index(EntityType.DATE_OF_BIRTH) if EntityType.DATE_OF_BIRTH in kinds else -1
+
+                if col_name != -1 and (col_aadhaar != -1 or col_abha != -1 or col_phone != -1 or col_mrn != -1):
+                    for index, row in enumerate(rows[1:]):
+                        aadhaar = row[col_aadhaar] if col_aadhaar != -1 and col_aadhaar < len(row) else ""
+                        abha = row[col_abha] if col_abha != -1 and col_abha < len(row) else ""
+                        phone = row[col_phone] if col_phone != -1 and col_phone < len(row) else ""
+                        mrn = row[col_mrn] if col_mrn != -1 and col_mrn < len(row) else ""
+                        name = row[col_name] if col_name < len(row) else ""
+                        dob = row[col_dob] if col_dob != -1 and col_dob < len(row) else ""
+                        evidence.append(IdentityEvidence(aadhaar=aadhaar, birth_date=dob, name=name, abha=abha, phone=phone, mrn=mrn))
+                        locations.append((rel, index))
+            elif suffix in ('.json', '.fhir'):
+                data, _ = _json_locations(text, engine)
+                if isinstance(data, dict) and "entry" in data and isinstance(data["entry"], list):
+                    for index, entry in enumerate(data["entry"]):
+                        res = entry.get("resource", {}) if isinstance(entry, dict) else {}
+                        if res.get("resourceType") == "Patient":
+                            identifiers = res.get("identifier", [])
+                            aadhaar = abha = mrn = ""
+                            for ident in identifiers:
+                                if isinstance(ident, dict):
+                                    sys_url = ident.get("system", "").lower()
+                                    val = str(ident.get("value", ""))
+                                    if "aadhaar" in sys_url or "uidai" in sys_url:
+                                        aadhaar = val
+                                    elif "abha" in sys_url or "healthid" in sys_url or "abdm" in sys_url:
+                                        abha = val
+                                    else:
+                                        mrn = val
+                            name_val = ""
+                            names = res.get("name", [])
+                            if names and isinstance(names, list) and isinstance(names[0], dict):
+                                fam = names[0].get("family", "")
+                                given = " ".join(names[0].get("given", [])) if isinstance(names[0].get("given"), list) else str(names[0].get("given", ""))
+                                name_val = f"{given} {fam}".strip()
+                            dob = str(res.get("birthDate", ""))
+                            telecoms = res.get("telecom", [])
+                            phone = ""
+                            for tel in telecoms:
+                                if isinstance(tel, dict) and tel.get("system") == "phone":
+                                    phone = str(tel.get("value", ""))
+                            if name_val:
+                                evidence.append(IdentityEvidence(aadhaar=aadhaar, birth_date=dob, name=name_val, abha=abha, phone=phone, mrn=mrn))
+                                locations.append((rel, index))
+            elif suffix == '.txt':
+                analysis = analyze(text.encode("utf-8"), "text", engine)
+                aadhaar = abha = phone = mrn = name = dob = ""
+                for f in analysis.findings:
+                    if f.entity_type is EntityType.AADHAAR and not aadhaar:
+                        aadhaar = f.text
+                    elif f.entity_type is EntityType.ABHA_NUMBER and not abha:
+                        abha = f.text
+                    elif f.entity_type is EntityType.PHONE and not phone:
+                        phone = f.text
+                    elif f.entity_type is EntityType.MEDICAL_RECORD_NUMBER and not mrn:
+                        mrn = f.text
+                    elif f.entity_type is EntityType.PATIENT_NAME and not name:
+                        name = f.text
+                    elif f.entity_type is EntityType.DATE_OF_BIRTH and not dob:
+                        dob = f.text
+                if name and (aadhaar or abha or phone or mrn):
+                    evidence.append(IdentityEvidence(aadhaar=aadhaar, birth_date=dob, name=name, abha=abha, phone=phone, mrn=mrn))
+                    locations.append((rel, 0))
+        except (ValueError, UnicodeError, csv.Error, StopIteration, OSError, json.JSONDecodeError):
             continue
-    linked = cluster_validated_aadhaar(evidence, secret)
+
+    linked = cluster_identities(evidence, secret)
     occurrences = Counter(digits_only(item.aadhaar) for item in evidence if is_aadhaar(digits_only(item.aadhaar)))
     # A rejected multi-record block must not fall back to independently generated
     # IDs, which could otherwise silently bypass conflict checks.
     return {loc: key for loc, key, item in zip(locations, linked, evidence)
-            if key or occurrences[digits_only(item.aadhaar)] > 1}
+            if key or (item.aadhaar and occurrences[digits_only(item.aadhaar)] > 1)}
 
 
 def _quasi_records(output: bytes, suffix: str) -> list[dict[str, str]]:
@@ -371,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
     (out / "sanitized").mkdir()
     engine = DetectionEngine(EngineConfig(use_ner=False))
     policy = _policy()
-    global_links = _collect_global_csv_links(inp, secret, engine)
+    global_links = _collect_global_links(inp, secret, engine)
     entries, records, entities, risk_records = [], [], Counter(), []
     detected = generalized = quarantined_records_known = 0
     for path in sorted(inp.rglob("*")):
@@ -393,7 +496,7 @@ def main(argv: list[str] | None = None) -> int:
             locations = ["doc"]
             if suffix in (".csv", ".tsv"):
                 locations = [f"row:{i}" for i in range(_csv_info(text, suffix, engine))]
-            elif suffix == ".json":
+            elif suffix in (".json", ".fhir"):
                 original_json, locations = _json_locations(text, engine)
             count = len(locations)
             normalized = text.encode("utf-8")
@@ -402,14 +505,23 @@ def main(argv: list[str] | None = None) -> int:
             # cannot safely make that decision on the user's behalf.
             if any(f.route is Route.SUGGEST and f.review is not ReviewStatus.REJECTED for f in analysis.findings):
                 raise ValueError("manual_review_required")
-            patient_keys = _patient_keys(analysis, secret) if suffix in (".csv", ".tsv") else None
-            if patient_keys is not None:
+            patient_keys = [global_links.get((path.relative_to(inp), i)) for i in range(count)]
+            if suffix in (".csv", ".tsv"):
+                local_keys = _patient_keys(analysis, secret)
                 for i in range(len(patient_keys)):
-                    patient_keys[i] = global_links.get((path.relative_to(inp), i), patient_keys[i])
-            protection, versions = protect_and_verify(normalized, analysis, policy, secret, patient_keys=patient_keys)
+                    if (path.relative_to(inp), i) not in global_links:
+                        patient_keys[i] = local_keys[i]
+            protect_keys = None
+            if patient_keys is not None:
+                if len(patient_keys) == len(analysis.parsed.records):
+                    protect_keys = patient_keys
+                elif len(analysis.parsed.records) == 1:
+                    primary = next((k for k in patient_keys if k is not None), None)
+                    protect_keys = [primary]
+            protection, versions = protect_and_verify(normalized, analysis, policy, secret, patient_keys=protect_keys)
             final = versions[-1]
             result = final.output
-            linked = [None] * count
+            linked = list(patient_keys)
             extra_entities: Counter = Counter()
             if suffix == ".txt":
                 cleaned, extra_entities = _redact_text_context(result.decode("utf-8", errors="strict"))
@@ -422,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
             output_text = result.decode("utf-8", errors="strict")
             if _explicit_identity_survives(analysis, output_text):
                 raise ValueError("explicit_identity_survives")
-            if suffix == ".json" and not _same_json_structure(original_json, json.loads(output_text)):
+            if suffix in (".json", ".fhir") and not _same_json_structure(original_json, json.loads(output_text)):
                 raise ValueError("json_structure_changed")
             before = Counter(m.group().casefold() for m in _CLINICAL.finditer(text))
             after = Counter(m.group().casefold() for m in _CLINICAL.finditer(output_text))

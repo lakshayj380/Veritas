@@ -51,7 +51,12 @@ def profile_columns(header: list[str], rows: list[list[str]], sample: int = 50) 
     eng = _profile_engine()
     out = []
     for j, h in enumerate(header):
-        values = [r[j] for r in rows if j < len(r) and str(r[j]).strip()][:sample]
+        values = []
+        for r in rows:
+            if j < len(r) and str(r[j]).strip():
+                values.append(r[j])
+                if len(values) >= sample:
+                    break
         votes: Counter[E] = Counter()
         for v in values:
             v = str(v)
@@ -103,8 +108,14 @@ def _table_records(header: list[str], rows: list[list[Any]], prefix: str, profil
 
 
 def _sanitize_formula(val: Any) -> Any:
-    """Neutralize spreadsheet formula triggers (=, +, -, @, \\t, \\r) for CWE-1236."""
-    if isinstance(val, str) and val and val[0] in ("=", "+", "-", "@", "\t", "\r"):
+    """Neutralize spreadsheet formula triggers (=, +, -, @, \\t, \\r) for CWE-1236.
+    Preserves negative numbers and clinical dosage/measurement values.
+    """
+    if not isinstance(val, str) or not val:
+        return val
+    if re.match(r"^\s*[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:\s*[a-zA-Z/%].*)?$", val):
+        return val
+    if val[0] in ("=", "@", "\t", "\r") or (val[0] in ("+", "-") and (len(val) == 1 or not val[1].isdigit())):
         return "'" + val
     return val
 

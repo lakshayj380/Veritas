@@ -63,6 +63,11 @@ def is_vid(value: str) -> bool:
     return len(d) == 16 and verhoeff_valid(d)
 
 
+def is_abha_number(value: str) -> bool:
+    d = digits_only(value)
+    return len(d) == 14 and (d.startswith("14") or d.startswith("91") or d.startswith("21"))
+
+
 #: 4th character of a PAN encodes the holder type.
 PAN_HOLDER_TYPES = {
     "P": "individual",

@@ -60,7 +60,7 @@ export default function LiveAnalysis() {
 
   const clearSelection = (next: "new" | "closed") => {
     try { sessionStorage.removeItem(selectionKey); } catch { /* Selection is kept in memory only. */ }
-    if (next === "new") setItems((items) => items.filter((item) => item.status !== "done"));
+    if (next === "new") setItems((items) => items.filter((item) => item.status !== "done" || item.automation === "pending"));
     setParams({ [next]: "1" });
   };
 
@@ -136,8 +136,8 @@ export default function LiveAnalysis() {
   };
 
   if (!id) return <>
-    <div className="grid gap-6 lg:grid-cols-2"><Card title="Select a document" subtitle="Open a record to see its latest processing state."><p className="mb-4 text-sm text-muted">Your saved records and their results remain available in Documents.</p><div className="flex flex-wrap items-center gap-4"><Link className="empty-analysis-action inline-flex rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-fg" to="/documents">Browse documents</Link>{params.get("closed") === "1" && can("upload") && <Button onClick={() => clearSelection("new")}><UploadCloud size={16} /> New file</Button>}{can("playground") && <Link className="empty-analysis-action inline-flex rounded-lg px-3 py-2 text-sm font-medium text-brand-300" to="/playground/text">Try text analysis</Link>}</div></Card>
-      {can("upload") && params.get("closed") !== "1" && <Card title="Upload a record"><Uploader compact /></Card>}</div>
+    <div className="grid items-start gap-6 lg:grid-cols-2">{can("upload") && <Card title="Upload a record"><Uploader compact onFilesSelected={() => { if (params.get("closed") === "1") clearSelection("new"); }} /></Card>}
+      <Card title="Select a document" subtitle="Open a record to see its latest processing state."><p className="mb-4 text-sm text-muted">Your saved records and their results remain available in Documents.</p><div className="flex flex-wrap items-center gap-4"><Link className="empty-analysis-action inline-flex rounded-lg px-3 py-2 text-sm font-medium text-brand-300" to="/documents?view=saved">Saved documents</Link>{can("playground") && <Link className="empty-analysis-action inline-flex rounded-lg px-3 py-2 text-sm font-medium text-brand-300" to="/playground/text">Try text analysis</Link>}</div></Card></div>
   </>;
   if (d && d.id !== id) return <Spinner label="Loading document" />;
   if (!d) return error ? <Alert>{error} <Button onClick={load}>Try again</Button> <Button onClick={() => clearSelection("closed")}>Choose another document</Button> <Link to="/documents">Documents</Link></Alert> : <Spinner label="Loading document" />;

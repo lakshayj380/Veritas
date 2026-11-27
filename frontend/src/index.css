@@ -20,7 +20,7 @@
   --canvas: 7 17 29; --surface: 14 25 37; --raised: 23 35 49; --raised2: 27 40 55;
   --line: 37 52 69; --line-strong: 55 72 92; --fg: 243 247 252; --fg2: 210 220 232; --muted: 167 182 201; --subtle: 136 156 177;
   --shadow-card: 0 10px 28px -18px rgb(0 0 0 / .65); --shadow-pop: 0 24px 64px -20px rgb(0 0 0 / .7);
-  --wave: #79bcff; --wave-opacity: .30; --nav-selected: #304157; --accent: #8aa8ce;
+  --wave: #79bcff; --wave-opacity: .48; --nav-selected: #304157; --accent: #8aa8ce;
 }
 @layer base {
   html { font-feature-settings: "cv11", "ss01", "ss03"; }
@@ -131,6 +131,8 @@
 .app-waves .wave-canvas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.1; }
 .app-waves path { opacity: .48; vector-effect: non-scaling-stroke; }
 [data-theme="light"] .app-waves path { opacity: .72; }
+[data-theme="dark"] .app-waves path { opacity: .7; }
+.global-wave-background { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent); }
 @media (max-width: 767px) { .app-waves .wave-canvas { width: 160%; left: -30%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
 
@@ -210,6 +212,26 @@
 .pipeline-line::after { content: ""; position: absolute; top: -3px; right: 0; width: 8px; height: 8px; border-top: 2px solid rgb(var(--line-strong)); border-right: 2px solid rgb(var(--line-strong)); transform: rotate(45deg); }
 .pipeline-done .pipeline-line { background: #7194c1; }.pipeline-done .pipeline-line::after { border-color: #7194c1; }
 /* Overview upload panel */
+.records-upload-card { display: flex; height: 22rem; flex-direction: column; }
+.records-upload-card > header { flex: none; }
+.records-upload-card > div { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.upload-browse-area { position: relative; }
+.upload-chooser { position: absolute; z-index: 20; left: 50%; top: 50%; width: min(370px, calc(100% - 20px)); transform: translate(-50%, -50%); padding: 14px; border: 1px solid rgb(var(--line-strong)); border-radius: 16px; background: rgb(var(--raised)); color: rgb(var(--fg)); box-shadow: 0 28px 70px -12px rgb(18 37 62 / .48), 0 10px 24px rgb(18 37 62 / .2); }
+[data-theme="dark"] .upload-chooser { box-shadow: 0 28px 70px -12px rgb(0 0 0 / .85), 0 10px 24px rgb(0 0 0 / .55); }
+.upload-chooser-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 2px 3px 10px; }
+.upload-chooser-heading strong, .upload-chooser-heading span, .upload-chooser-copy strong, .upload-chooser-copy span { display: block; }
+.upload-chooser-heading strong { font-size: 14px; font-weight: 700; }
+.upload-chooser-heading span { margin-top: 2px; color: rgb(var(--muted)); font-size: 11px; }
+.upload-chooser-close { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 8px; color: rgb(var(--muted)); }
+.upload-chooser-close:hover, .upload-chooser-close:focus-visible { background: rgb(var(--raised2)); color: rgb(var(--fg)); }
+.upload-chooser-option { display: flex; width: 100%; align-items: center; gap: 11px; padding: 9px; border: 1px solid transparent; border-radius: 11px; text-align: left; transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.upload-chooser-option:hover, .upload-chooser-option:focus-visible { outline: none; border-color: rgb(var(--line-strong)); background: rgb(var(--raised2)); transform: translateX(2px); }
+.upload-chooser-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 10px; background: rgb(111 153 205 / .16); color: #456e9e; }
+[data-theme="dark"] .upload-chooser-icon { background: rgb(126 165 211 / .18); color: #bad1ec; }
+.upload-chooser-copy { flex: 1; min-width: 0; }
+.upload-chooser-copy strong { font-size: 13px; font-weight: 650; }
+.upload-chooser-copy span { margin-top: 2px; color: rgb(var(--muted)); font-size: 11px; }
+.upload-chooser-arrow { flex: none; color: rgb(var(--subtle)); }
 .overview-upload-card { transition: background-color .2s ease, box-shadow .2s ease; }
 [data-theme="light"] .overview-upload-card:hover { background-color: #eef3fa; }
 [data-theme="dark"] .overview-upload-card:hover { background-color: #14263a; }
