@@ -1,15 +1,16 @@
-# Prioritized Post-Hackathon Remediation & Hardening Plan
+# Prioritized Post-Hackathon Remediation & Enterprise Hardening Plan
 
-## 1. Overview
-While all mandatory submission requirements are met, the following maintenance enhancements are recommended for enterprise deployment:
+## 1. Overview & Long-Term Roadmap
+While MedSecure V5 meets every mandatory requirement for the Secret Wards hackathon, the following enhancements are prioritized for subsequent enterprise production deployment.
 
-### P1 — Near-Term Enhancements
-- Expand OCR language packs for regional Indic scripts (Bengali, Tamil, Telugu).
-- Integrate automated database migration tooling (Alembic) for PostgreSQL production deployments.
+### Priority 1 (P1) — Near-Term Enhancements
+- Expand OCR support for South Indian Dravidian scripts (Tamil, Telugu, Kannada, Malayalam).
+- Introduce automated database schema migration management (Alembic) for PostgreSQL deployments.
 
-### P2 — Architectural Hardening
-- Implement distributed Redis-backed rate limiting for enterprise multi-node deployments.
-- Add Webhook notifications for asynchronous batch completion.
+### Priority 2 (P2) — Infrastructure & Scalability
+- Integrate distributed job queue worker nodes (Celery or Redis Queue) for processing hospital batches exceeding 1,000,000 documents.
+- Add hardware security module (HSM) key provider integration for enterprise root key wrapping.
 
-### P3 — Nice-to-Have Features
-- Add dark-mode contrast fine-tuning in data visualization charts.
+### Priority 3 (P3) — User Experience Hardening
+- Implement fine-grained contrast adjustment controls in accessibility settings.
+- Add downloadable audit proof certificates formatted according to ISO 27001 standards.
